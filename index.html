@@ -1,0 +1,2038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GoTrip — Flights, Hotels, Trains, Buses & Holiday Packages</title>
+<style>
+  :root{
+    --text:#2C2C2B; --text-soft:#7D7A75; --canvas:#FFFFFF; --surface:#F9F8F7; --surface-2:#F0EFED;
+    --border:#E6E5E3; --blue:#2783DE; --blue-soft:#E5F2FC; --green:#46A171; --green-soft:#E8F1EC;
+    --orange:#D5803B; --orange-soft:#FBEBDE; --red:#E56458; --red-soft:#FCE9E7;
+    --radius:12px; --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 12px rgba(0,0,0,.06);
+    --shadow-lg:0 4px 8px rgba(0,0,0,.06),0 16px 40px rgba(0,0,0,.10);
+    --card-bg:#FFFFFF; --header-bg:rgba(255,255,255,0.96); --glass-bg:rgba(255,255,255,0.6);
+  }
+  html[data-theme="dark"]{
+    --text:#EDECEA; --text-soft:#A9A6A0; --canvas:#15171A; --surface:#1D2024; --surface-2:#242830;
+    --border:#33373E; --blue-soft:#1B2C3D; --green-soft:#173427; --orange-soft:#3A2A17; --red-soft:#3A1E1C;
+    --card-bg:#1D2024; --header-bg:rgba(21,23,26,0.94); --glass-bg:rgba(30,32,36,0.55);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--text);background:var(--canvas);-webkit-font-smoothing:antialiased;line-height:1.5;font-size:16px;transition:background .2s ease,color .2s ease;}
+  img{max-width:100%;display:block;}
+  a{color:inherit;text-decoration:none;}
+  ul{margin:0;padding:0;list-style:none;}
+  button{font-family:inherit;cursor:pointer;}
+  input,select,textarea{font-family:inherit;}
+  .container{max-width:1180px;margin:0 auto;padding:0 24px;}
+  @media (min-width:900px){.container{padding:0 48px;}}
+  .hidden{display:none !important;}
+  ::-webkit-scrollbar{height:8px;width:8px;}
+
+  @keyframes fadeInUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes floatY{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+  @keyframes shimmer{0%{background-position:-300px 0;}100%{background-position:300px 0;}}
+  @keyframes popIn{0%{transform:scale(.4);opacity:0;}70%{transform:scale(1.08);opacity:1;}100%{transform:scale(1);}}
+  @keyframes drawCheck{from{stroke-dashoffset:48;}to{stroke-dashoffset:0;}}
+  @keyframes pulseDot{0%,100%{opacity:1;}50%{opacity:.35;}}
+  @keyframes heroPan{0%{background-position:50% 0;}100%{background-position:50% 8%;}}
+  .fade-up{animation:fadeInUp .5s ease both;}
+  .skeleton{background:linear-gradient(90deg,var(--surface-2) 25%,var(--surface) 37%,var(--surface-2) 63%);background-size:400px 100%;animation:shimmer 1.4s ease infinite;border-radius:10px;}
+
+  header.site-header{position:sticky;top:0;z-index:50;background:var(--header-bg);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);}
+  .nav-row{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px;}
+  .logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;letter-spacing:-0.02em;color:var(--text);}
+  .logo .mark{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--blue),#5E9FE8);display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;}
+  .logo span.accent{color:var(--orange);}
+  nav.main-nav{display:none;align-items:center;gap:20px;}
+  nav.main-nav a{font-size:14px;font-weight:600;color:var(--text);padding:8px 0;cursor:pointer;}
+  nav.main-nav a.active{color:var(--blue);}
+  .header-actions{display:flex;align-items:center;gap:8px;}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:8px;font-weight:700;font-size:14px;padding:10px 18px;border:1px solid transparent;min-height:44px;transition:transform .06s ease,opacity .15s ease,box-shadow .15s ease;white-space:nowrap;}
+  .btn:active{transform:scale(0.98);}
+  .btn:hover{box-shadow:var(--shadow);}
+  .btn-primary{background:var(--blue);color:#fff;}
+  .btn-primary:hover{opacity:.92;}
+  .btn-ghost{background:transparent;color:var(--text);border-color:var(--border);}
+  .btn-ghost:hover{background:var(--surface);}
+  .btn-orange{background:var(--orange);color:#fff;}
+  .btn-orange:hover{opacity:.92;}
+  .btn-green{background:var(--green);color:#fff;}
+  .btn-sm{padding:6px 12px;font-size:12.5px;min-height:32px;}
+  .btn-block{width:100%;}
+  .btn:disabled{opacity:.55;cursor:not-allowed;}
+  .icon-btn{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:8px;border:1px solid var(--border);background:var(--card-bg);font-size:17px;position:relative;}
+  .hamburger{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:8px;border:1px solid var(--border);background:var(--card-bg);font-size:18px;}
+  .mobile-nav{display:none;flex-direction:column;border-top:1px solid var(--border);background:var(--card-bg);}
+  .mobile-nav.open{display:flex;}
+  .mobile-nav a{padding:14px 24px;font-weight:600;font-size:15px;border-bottom:1px solid var(--border);}
+  @media (min-width:860px){nav.main-nav{display:flex;} .hamburger{display:none;} .mobile-nav{display:none !important;}}
+  @media (max-width:480px){
+    .logo{font-size:16px;gap:6px;}
+    .logo .mark{width:28px;height:28px;font-size:14px;}
+    .header-actions{gap:6px;}
+    .header-actions .btn{padding:7px 11px;font-size:12.5px;min-height:36px;}
+    .icon-btn,.hamburger{width:36px;height:36px;font-size:15px;}
+    .nav-row{gap:6px;}
+    .account-badge{padding:4px 9px 4px 4px;font-size:12px;}
+    .account-badge .avatar{width:22px;height:22px;font-size:11px;}
+  }
+  .notif-dot{position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--red);}
+
+  .account-badge{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;border:1px solid var(--border);background:var(--surface);font-weight:700;font-size:13.5px;}
+  .account-badge .avatar{width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;overflow:hidden;}
+  .account-badge .avatar img{width:100%;height:100%;object-fit:cover;}
+
+  .hero{position:relative;background:linear-gradient(180deg,rgba(15,30,45,.4),rgba(10,20,35,.8)),url('/images/hero.jpg') center/cover no-repeat;padding:44px 0 120px;color:#fff;overflow:hidden;animation:heroPan 14s ease-in-out infinite alternate;}
+  .hero-inner{position:relative;z-index:2;}
+  .hero h1{font-size:30px;font-weight:800;margin:0 0 10px;letter-spacing:-0.02em;max-width:640px;animation:fadeInUp .6s ease both;}
+  .hero p.lead{font-size:16px;color:rgba(255,255,255,0.92);margin:0 0 14px;max-width:560px;animation:fadeInUp .7s ease both;}
+  .trust-chips{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px;}
+  .trust-chip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(4px);padding:7px 13px;border-radius:999px;font-size:12.5px;font-weight:700;animation:floatY 4s ease-in-out infinite;}
+  .trust-chip:nth-child(2){animation-delay:.6s;}
+  .trust-chip:nth-child(3){animation-delay:1.2s;}
+  @media (min-width:700px){.hero h1{font-size:44px;} .hero{padding:64px 0 150px;}}
+
+  .search-card{background:var(--glass-bg);backdrop-filter:blur(14px);color:var(--text);border:1px solid rgba(255,255,255,.4);border-radius:16px;box-shadow:var(--shadow-lg);padding:16px;margin-top:24px;}
+  html[data-theme="dark"] .search-card{border-color:var(--border);}
+  .tabs{display:flex;gap:4px;overflow-x:auto;padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid var(--border);scrollbar-width:none;}
+  .tabs::-webkit-scrollbar{display:none;}
+  .tab-btn{flex:0 0 auto;padding:10px 16px;border-radius:8px;border:none;background:transparent;font-weight:700;font-size:13px;color:var(--text-soft);white-space:nowrap;}
+  .tab-btn.active{background:var(--blue-soft);color:var(--blue);}
+  .search-fields{display:grid;grid-template-columns:1fr;gap:12px;}
+  @media (min-width:760px){.search-fields{grid-template-columns:1fr 1fr auto;align-items:end;}}
+  .field{display:flex;flex-direction:column;gap:4px;}
+  .field label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--text-soft);}
+  .field input,.field select{border:1px solid var(--border);border-radius:8px;padding:11px 12px;font-size:14px;font-weight:600;color:var(--text);background:var(--surface);min-height:44px;}
+  .field input:focus,.field select:focus{outline:2px solid var(--blue);outline-offset:1px;}
+  .search-submit{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--orange);color:#fff;border-radius:8px;padding:12px 20px;font-weight:800;font-size:15px;min-height:44px;border:none;}
+  .search-submit:hover{opacity:.92;}
+  .filters-row{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px;}
+  @media (min-width:640px){.filters-row{grid-template-columns:repeat(3,1fr);}}
+  @media (min-width:900px){.filters-row{grid-template-columns:repeat(5,1fr);}}
+  .more-filters-toggle{margin-top:10px;background:none;border:none;color:var(--blue);font-weight:700;font-size:13px;padding:4px 0;}
+  .advanced-filters{margin-top:10px;padding-top:12px;border-top:1px dashed var(--border);display:grid;grid-template-columns:1fr;gap:14px;}
+  @media (min-width:760px){.advanced-filters{grid-template-columns:repeat(2,1fr);}}
+  .chip-group{display:flex;gap:6px;flex-wrap:wrap;}
+  .chip-check{border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;color:var(--text-soft);}
+  .chip-check.active{background:var(--blue-soft);color:var(--blue);border-color:var(--blue);}
+  .range-row{display:flex;align-items:center;gap:10px;}
+  .range-row input[type=range]{flex:1;}
+  .search-note{margin-top:10px;font-size:13px;color:var(--green);font-weight:700;min-height:18px;}
+
+  section{padding:48px 0;}
+  section.alt{background:var(--surface);}
+  .section-head{margin-bottom:24px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;}
+  .section-head h2{font-size:24px;font-weight:800;margin:0 0 6px;letter-spacing:-0.01em;}
+  .section-head p{font-size:15px;color:var(--text-soft);margin:0;}
+
+  .carousel-wrap{position:relative;}
+  .dest-carousel{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none;}
+  .dest-carousel::-webkit-scrollbar{display:none;}
+  .dest-card{position:relative;flex:0 0 auto;width:180px;border-radius:var(--radius);overflow:hidden;aspect-ratio:4/5;box-shadow:var(--shadow);background:var(--surface-2);border:none;padding:0;scroll-snap-align:start;transition:transform .2s ease;}
+  .dest-card:hover{transform:translateY(-4px);}
+  .dest-card img{width:100%;height:100%;object-fit:cover;}
+  .dest-overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.78) 100%);display:flex;flex-direction:column;justify-content:flex-end;padding:14px;color:#fff;text-align:left;}
+  .dest-overlay .city{font-weight:800;font-size:16px;}
+  .dest-overlay .region{font-size:12px;opacity:.85;margin-bottom:6px;}
+  .carousel-nav{display:flex;justify-content:flex-end;gap:8px;margin-bottom:10px;}
+
+  .deal-grid,.package-grid,.inspo-grid{display:grid;grid-template-columns:1fr;gap:16px;}
+  @media (min-width:640px){.deal-grid,.package-grid,.inspo-grid{grid-template-columns:repeat(2,1fr);}}
+  @media (min-width:1000px){.deal-grid,.inspo-grid{grid-template-columns:repeat(4,1fr);} .package-grid{grid-template-columns:repeat(3,1fr);}}
+  .deal-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);transition:transform .15s ease,box-shadow .15s ease;}
+  .deal-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);}
+  .deal-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+  .airline-logo{width:34px;height:34px;border-radius:8px;background:var(--blue-soft);color:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12.5px;flex:0 0 auto;}
+  .deal-route{font-weight:700;font-size:13.5px;color:var(--text-soft);}
+  .deal-price{font-size:19px;font-weight:800;margin-top:4px;}
+  .discount-badge{display:inline-block;background:var(--green-soft);color:var(--green);font-size:11px;font-weight:800;padding:3px 8px;border-radius:6px;}
+
+  .package-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);}
+  .package-card img{height:150px;object-fit:cover;width:100%;}
+  .package-body{padding:14px;}
+  .highlight-chip{display:inline-block;background:var(--surface-2);color:var(--text-soft);font-size:11px;padding:3px 8px;border-radius:6px;margin:2px 3px 0 0;}
+
+  .inspo-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);cursor:pointer;}
+  .inspo-card img{height:120px;object-fit:cover;width:100%;}
+  .inspo-card .body{padding:12px;}
+
+  .testimonial-grid{display:grid;grid-template-columns:1fr;gap:16px;}
+  @media (min-width:700px){.testimonial-grid{grid-template-columns:repeat(3,1fr);}}
+  .testimonial-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);}
+  .testimonial-card .stars{color:var(--orange);margin-bottom:8px;}
+
+  .faq-item{border-bottom:1px solid var(--border);padding:6px 0;}
+  .faq-item summary{cursor:pointer;font-weight:700;font-size:14.5px;padding:10px 0;list-style:none;display:flex;justify-content:space-between;align-items:center;}
+  .faq-item summary::-webkit-details-marker{display:none;}
+  .faq-item summary:after{content:'+';font-size:20px;color:var(--text-soft);}
+  .faq-item[open] summary:after{content:'−';}
+  .faq-item p{color:var(--text-soft);font-size:14px;margin:0 0 10px;}
+
+  .newsletter-box{background:linear-gradient(120deg,var(--blue),#3E6FBF);border-radius:var(--radius);padding:32px 24px;color:#fff;display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center;}
+  .newsletter-row{display:flex;gap:8px;width:100%;max-width:420px;flex-wrap:wrap;}
+  .newsletter-row input{flex:1;min-width:180px;border-radius:8px;border:none;padding:12px;font-size:14px;}
+
+  footer.premium-footer{border-top:1px solid var(--border);padding:44px 0 24px;color:var(--text-soft);font-size:13.5px;background:var(--surface);}
+  .footer-grid{display:grid;grid-template-columns:1fr;gap:28px;}
+  @media (min-width:700px){.footer-grid{grid-template-columns:repeat(4,1fr);}}
+  .footer-col h4{color:var(--text);font-size:14px;margin:0 0 12px;}
+  .footer-col button{display:block;background:none;border:none;color:var(--text-soft);font-size:13px;padding:5px 0;text-align:left;}
+  .footer-col button:hover{color:var(--blue);}
+  .footer-bottom{border-top:1px solid var(--border);margin-top:28px;padding-top:18px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+  .app-badges{display:flex;gap:8px;}
+  .app-badge{border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:11.5px;font-weight:700;background:var(--card-bg);}
+
+  .results-grid{display:grid;grid-template-columns:1fr;gap:14px;}
+  .result-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);}
+  .empty-note{color:var(--text-soft);font-size:14px;padding:24px 0;}
+
+  /* Flight card */
+  .flight-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;}
+  .flight-id{display:flex;align-items:center;gap:10px;}
+  .flight-name{font-weight:800;font-size:15px;}
+  .flight-sub{font-size:12px;color:var(--text-soft);}
+  .refund-badge{font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px;}
+  .refund-badge.yes{background:var(--green-soft);color:var(--green);}
+  .refund-badge.no{background:var(--red-soft);color:var(--red);}
+  .timeline{display:flex;align-items:center;gap:10px;margin:14px 0 10px;}
+  .timeline .pt{text-align:center;min-width:56px;}
+  .timeline .pt .time{font-weight:800;font-size:16px;}
+  .timeline .pt .term{font-size:11px;color:var(--text-soft);}
+  .timeline .mid{flex:1;position:relative;text-align:center;}
+  .timeline .mid .line{height:2px;background:var(--border);position:relative;top:9px;}
+  .timeline .mid .plane{font-size:14px;background:var(--card-bg);position:relative;top:-9px;}
+  .timeline .mid .dur{font-size:11px;color:var(--text-soft);margin-top:2px;}
+  .layover-chip{font-size:10.5px;background:var(--orange-soft);color:var(--orange);padding:2px 7px;border-radius:6px;display:inline-block;margin-top:2px;}
+  .flight-meta-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 14px;font-size:12px;color:var(--text-soft);margin-bottom:10px;}
+  @media (min-width:640px){.flight-meta-grid{grid-template-columns:repeat(4,1fr);}}
+  .live-price-row{display:flex;align-items:center;gap:8px;}
+  .live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulseDot 1.4s ease infinite;}
+  .seat-badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--orange-soft);color:var(--orange);}
+  .card-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;}
+  .wish-btn{border:1px solid var(--border);background:var(--card-bg);border-radius:8px;width:40px;height:40px;font-size:16px;}
+  .wish-btn.active{color:var(--red);border-color:var(--red);background:var(--red-soft);}
+  .result-price{font-size:20px;font-weight:800;color:var(--text);}
+  .strike{text-decoration:line-through;color:var(--text-soft);font-size:12.5px;font-weight:600;}
+
+  /* Hotel card */
+  .hotel-card{display:flex;flex-direction:column;gap:0;overflow:hidden;padding:0;}
+  @media (min-width:700px){.hotel-card{flex-direction:row;}}
+  .hotel-img-wrap{position:relative;flex:0 0 auto;width:100%;height:180px;}
+  @media (min-width:700px){.hotel-img-wrap{width:260px;height:auto;}}
+  .hotel-img-wrap img{width:100%;height:100%;object-fit:cover;}
+  .gallery-btn{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:4px 9px;border-radius:6px;border:none;font-weight:700;}
+  .hotel-badges{position:absolute;top:8px;left:8px;display:flex;flex-direction:column;gap:4px;}
+  .hotel-body{padding:16px;flex:1;}
+  .amenity-row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;}
+  .amenity-chip{font-size:11px;background:var(--surface);border:1px solid var(--border);padding:3px 8px;border-radius:6px;color:var(--text-soft);}
+  .prop-badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;}
+  .prop-badge{font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:6px;}
+  .prop-badge.cancel{background:var(--green-soft);color:var(--green);}
+  .prop-badge.couple{background:var(--blue-soft);color:var(--blue);}
+  .map-link{font-size:12px;color:var(--blue);font-weight:700;text-decoration:underline;}
+
+  footer{border-top:1px solid var(--border);padding:32px 0;color:var(--text-soft);font-size:13px;}
+
+  /* Modal */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;z-index:200;}
+  @media (min-width:640px){.modal-overlay{align-items:center;}}
+  .modal-box{background:var(--card-bg);color:var(--text);border-radius:16px 16px 0 0;width:100%;max-width:460px;max-height:90vh;overflow-y:auto;padding:24px;box-shadow:var(--shadow-lg);}
+  .modal-box.wide{max-width:680px;}
+  @media (min-width:640px){.modal-box{border-radius:16px;}}
+  .modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+  .modal-head h3{margin:0;font-size:19px;font-weight:800;}
+  .modal-close{border:none;background:transparent;font-size:20px;color:var(--text-soft);}
+  .form-field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;}
+  .form-field label{font-size:12.5px;font-weight:700;color:var(--text-soft);}
+  .form-field input,.form-field textarea,.form-field select{border:1px solid var(--border);border-radius:8px;padding:11px 12px;font-size:14px;background:var(--surface);color:var(--text);min-height:44px;width:100%;}
+  .form-field textarea{min-height:70px;resize:vertical;}
+  .form-row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .auth-tabs{display:flex;gap:6px;margin-bottom:16px;background:var(--surface);border-radius:8px;padding:4px;}
+  .auth-tab{flex:1;padding:9px;border:none;background:transparent;border-radius:6px;font-weight:700;font-size:13.5px;color:var(--text-soft);}
+  .auth-tab.active{background:var(--card-bg);color:var(--blue);box-shadow:var(--shadow);}
+  .error-text{color:var(--red);font-size:13px;font-weight:600;margin:4px 0 8px;min-height:16px;}
+  .demo-inbox{background:var(--green-soft);border:1px dashed var(--green);border-radius:10px;padding:12px;margin-bottom:14px;font-size:13px;}
+  .demo-inbox .otp-code{font-size:22px;font-weight:800;letter-spacing:.14em;color:var(--green);margin-top:4px;}
+
+  .pay-box{border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:14px;background:var(--surface);}
+  .pay-row{display:flex;justify-content:space-between;font-size:14px;padding:4px 0;}
+  .pay-row.total{font-weight:800;font-size:16px;border-top:1px solid var(--border);margin-top:6px;padding-top:10px;}
+  .pay-row.discount{color:var(--green);}
+  .razorpay-mark{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:13px;color:#0C2451;background:#fff;border:1px solid var(--border);border-radius:6px;padding:4px 8px;}
+  .secure-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;}
+  .secure-badge{font-size:11px;font-weight:700;background:var(--surface);border:1px solid var(--border);padding:5px 9px;border-radius:6px;color:var(--text-soft);}
+
+  .pm-tabs{display:flex;gap:4px;overflow-x:auto;margin-bottom:14px;border-bottom:1px solid var(--border);}
+  .pm-tab{padding:9px 12px;border:none;background:transparent;font-weight:700;font-size:12.5px;color:var(--text-soft);white-space:nowrap;}
+  .pm-tab.active{color:var(--blue);border-bottom:2px solid var(--blue);}
+  .method-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px;}
+  .method-opt{border:1px solid var(--border);background:var(--surface);border-radius:10px;padding:10px;font-weight:700;font-size:13px;text-align:center;}
+  .method-opt.active{border-color:var(--blue);background:var(--blue-soft);color:var(--blue);}
+  .card-brand-row{display:flex;gap:6px;margin-bottom:10px;}
+  .card-brand{font-size:11px;font-weight:800;border:1px solid var(--border);padding:4px 8px;border-radius:6px;}
+  .emi-table{width:100%;border-collapse:collapse;font-size:12.5px;}
+  .emi-table th,.emi-table td{border-bottom:1px solid var(--border);padding:7px 4px;text-align:left;}
+  .coupon-row{display:flex;gap:6px;margin-bottom:8px;}
+  .coupon-row input{flex:1;}
+  .coupon-chip{display:inline-flex;align-items:center;gap:6px;background:var(--orange-soft);color:var(--orange);font-weight:700;font-size:12px;padding:5px 10px;border-radius:6px;margin:3px 4px 0 0;cursor:pointer;}
+  .apply-msg{font-size:12px;font-weight:700;min-height:14px;margin:2px 0 6px;}
+  .apply-msg.ok{color:var(--green);} .apply-msg.err{color:var(--red);}
+
+  .confirm-hero{text-align:center;padding:8px 0 4px;}
+  .confirm-hero .tick-circle{width:64px;height:64px;border-radius:50%;background:var(--green-soft);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;animation:popIn .5s ease both;}
+  .confirm-hero .fail-circle{width:64px;height:64px;border-radius:50%;background:var(--red-soft);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;animation:popIn .5s ease both;font-size:30px;color:var(--red);}
+  .confirm-hero .pending-circle{width:64px;height:64px;border-radius:50%;background:var(--orange-soft);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-size:30px;color:var(--orange);animation:pulseDot 1.2s ease infinite;}
+  .kv-row{display:flex;justify-content:space-between;font-size:13.5px;padding:6px 0;border-bottom:1px solid var(--border);}
+  .kv-row .k{color:var(--text-soft);}
+  .stage-track{display:flex;flex-direction:column;gap:8px;margin:14px 0;}
+  .stage-item{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-soft);}
+  .stage-item.done{color:var(--green);font-weight:700;}
+  .stage-dot{width:9px;height:9px;border-radius:50%;background:var(--border);}
+  .stage-item.done .stage-dot{background:var(--green);}
+
+  /* Detail modal */
+  .detail-gallery{display:grid;grid-template-columns:2fr 1fr;gap:6px;border-radius:10px;overflow:hidden;margin-bottom:14px;}
+  .detail-gallery img{height:100%;object-fit:cover;width:100%;}
+  .detail-gallery .side{display:grid;grid-template-rows:1fr 1fr;gap:6px;}
+  .map-box{background:linear-gradient(135deg,var(--blue-soft),var(--surface-2));border-radius:10px;padding:22px;text-align:center;margin:10px 0;}
+
+  /* Profile dashboard */
+  .profile-grid{display:grid;grid-template-columns:1fr;gap:20px;}
+  @media (min-width:860px){.profile-grid{grid-template-columns:220px 1fr;}}
+  .panel{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);}
+  .profile-tabs{display:flex;flex-direction:row;overflow-x:auto;gap:4px;}
+  @media (min-width:860px){.profile-tabs{flex-direction:column;}}
+  .profile-tab-btn{text-align:left;background:none;border:none;padding:11px 12px;border-radius:8px;font-weight:700;font-size:13.5px;color:var(--text-soft);white-space:nowrap;}
+  .profile-tab-btn.active{background:var(--blue-soft);color:var(--blue);}
+  .avatar-lg{width:76px;height:76px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;overflow:hidden;margin-bottom:10px;}
+  .avatar-lg img{width:100%;height:100%;object-fit:cover;}
+  .booking-item{border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:12px;}
+  .booking-item .top-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;}
+  .badge{display:inline-flex;padding:4px 9px;border-radius:999px;font-size:11.5px;font-weight:700;background:var(--blue-soft);color:var(--blue);}
+  .traveler-item,.notif-item,.wallet-row{border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;}
+  .notif-item.unread{border-color:var(--blue);background:var(--blue-soft);}
+  .stat-box{background:var(--surface);border-radius:10px;padding:16px;text-align:center;}
+  .stat-box .val{font-size:24px;font-weight:800;}
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+
+  /* Assistant widget */
+  .assistant-fab{position:fixed;bottom:20px;right:20px;z-index:150;width:56px;height:56px;border-radius:50%;background:var(--blue);color:#fff;font-size:24px;border:none;box-shadow:var(--shadow-lg);display:flex;align-items:center;justify-content:center;}
+  .assistant-panel{position:fixed;bottom:88px;right:20px;z-index:150;width:min(360px,90vw);max-height:64vh;background:var(--card-bg);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;overflow:hidden;}
+  .assistant-head{padding:14px 16px;border-bottom:1px solid var(--border);font-weight:800;display:flex;justify-content:space-between;align-items:center;}
+  .assistant-msgs{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px;max-height:260px;}
+  .assistant-msg{font-size:13.5px;padding:8px 11px;border-radius:10px;max-width:88%;}
+  .assistant-msg.bot{background:var(--surface);align-self:flex-start;}
+  .assistant-msg.user{background:var(--blue);color:#fff;align-self:flex-end;}
+  .assistant-chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 10px;}
+  .assistant-chip{font-size:11px;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:5px 10px;color:var(--text-soft);}
+  .assistant-input-row{display:flex;gap:6px;padding:10px;border-top:1px solid var(--border);}
+  .assistant-input-row input{flex:1;border:1px solid var(--border);border-radius:8px;padding:9px 10px;font-size:13.5px;background:var(--surface);color:var(--text);}
+
+  .toast{position:fixed;top:80px;right:20px;z-index:300;background:var(--text);color:var(--canvas);padding:12px 16px;border-radius:8px;font-size:13.5px;font-weight:600;box-shadow:var(--shadow-lg);max-width:280px;}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container nav-row">
+    <a class="logo" href="#" onclick="showHome();return false;"><span class="mark">✈</span>Go<span class="accent">Trip</span></a>
+    <nav class="main-nav">
+      <a onclick="showHome();">Home</a>
+      <a onclick="scrollToSection('dealsSection');">Flights</a>
+      <a onclick="scrollToSection('hotelOffersSection');">Hotels</a>
+      <a onclick="scrollToSection('packagesSection');">Packages</a>
+      <a onclick="showWishlistView();">Wishlist</a>
+      <a onclick="showProfileView();">Profile & Bookings</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn" id="darkToggleBtn" onclick="toggleDarkMode()" title="Toggle dark mode">🌙</button>
+      <div id="headerAuthArea"></div>
+      <button class="hamburger" onclick="document.getElementById('mobileNav').classList.toggle('open')">☰</button>
+    </div>
+  </div>
+  <div class="mobile-nav" id="mobileNav">
+    <a onclick="showHome();document.getElementById('mobileNav').classList.remove('open');">Home</a>
+    <a onclick="scrollToSection('dealsSection');document.getElementById('mobileNav').classList.remove('open');">Flight deals</a>
+    <a onclick="scrollToSection('hotelOffersSection');document.getElementById('mobileNav').classList.remove('open');">Hotel offers</a>
+    <a onclick="scrollToSection('packagesSection');document.getElementById('mobileNav').classList.remove('open');">Holiday packages</a>
+    <a onclick="showWishlistView();document.getElementById('mobileNav').classList.remove('open');">Wishlist</a>
+    <a onclick="showProfileView();document.getElementById('mobileNav').classList.remove('open');">Profile & Bookings</a>
+  </div>
+</header>
+
+<main id="homeView">
+  <div class="hero">
+    <div class="container hero-inner">
+      <div class="trust-chips"><span class="trust-chip">⭐ 4.8/5 rated</span><span class="trust-chip">🧳 10,000+ trips booked</span><span class="trust-chip">🛟 24/7 support</span></div>
+      <h1>Real bookings, real backend, zero hassle.</h1>
+      <p class="lead">Search flights, hotels, trains, buses and holiday packages — pay securely, get a real PDF ticket, and track live booking status.</p>
+      <div class="search-card">
+        <div class="tabs" id="tabsRow"></div>
+        <div class="search-fields" id="routeFieldsRow">
+          <div class="field" id="fromField"><label id="fromLabel">From</label><input id="fromInput" placeholder="Delhi"></div>
+          <div class="field" id="toField"><label id="toLabel">To / Destination</label><input id="toInput" placeholder="Goa"></div>
+          <div class="field"><label id="date1Label">Departure Date</label><input id="date1Input" type="date"></div>
+          <div class="field" id="date2Field"><label id="date2Label">Return Date (optional)</label><input id="date2Input" type="date"></div>
+          <div class="field" id="countAField"><label id="countALabel">Adults</label><input id="countAInput" type="number" min="1" value="1"></div>
+          <div class="field" id="countBField"><label id="countBLabel">Children</label><input id="countBInput" type="number" min="0" value="0"></div>
+          <div class="field" id="countCField"><label id="countCLabel">Infants</label><input id="countCInput" type="number" min="0" value="0"></div>
+          <div class="field" id="classField"><label id="classLabel">Cabin Class</label>
+            <select id="classInput">
+              <option value="economy">Economy</option>
+              <option value="premium_economy">Premium Economy</option>
+              <option value="business">Business</option>
+              <option value="first">First</option>
+            </select>
+          </div>
+          <button class="search-submit" onclick="doSearch()">🔍 Search</button>
+        </div>
+        <div class="search-fields hidden" id="packagesFieldsRow">
+          <div class="field" style="flex:1 1 100%;grid-column:1 / -1;"><label>Choose a destination</label><div class="chip-group" id="packageDestChips"></div></div>
+          <div class="field"><label>Package duration</label><select id="packageDurationInput"></select></div>
+          <button class="search-submit" onclick="doSearch()">🔍 Search packages</button>
+        </div>
+        <div class="filters-row">
+          <div class="field"><label>Min price</label><input id="minPriceInput" type="number" placeholder="0"></div>
+          <div class="field"><label>Max price <span id="maxPriceLabel"></span></label>
+            <div class="range-row"><input id="maxPriceRange" type="range" min="500" max="30000" step="250" value="30000" oninput="syncMaxPrice(this.value)"></div>
+            <input type="hidden" id="maxPriceInput">
+          </div>
+          <div class="field"><label>Max stops</label><input id="maxStopsInput" type="number" placeholder="Any"></div>
+          <div class="field"><label>Min rating</label><input id="minRatingInput" type="number" step="0.1" placeholder="Any"></div>
+          <div class="field"><label>Sort by</label>
+            <select id="sortInput">
+              <option value="">Recommended</option>
+              <option value="price_asc">Price: Low to high</option>
+              <option value="price_desc">Price: High to low</option>
+              <option value="rating_desc">Rating</option>
+              <option value="duration_asc">Duration</option>
+            </select>
+          </div>
+        </div>
+        <button class="more-filters-toggle" onclick="document.getElementById('advancedFilters').classList.toggle('hidden')">⚙ More filters (airline, refundable, departure, amenities, duration, location)</button>
+        <div class="advanced-filters hidden" id="advancedFilters">
+          <div class="field"><label>Airlines</label><div class="chip-group" id="airlineChips"></div></div>
+          <div class="field"><label>Departure window</label><div class="chip-group" id="depWindowChips">
+            <button class="chip-check" data-win="morning" onclick="toggleChip(this)">Morning</button>
+            <button class="chip-check" data-win="afternoon" onclick="toggleChip(this)">Afternoon</button>
+            <button class="chip-check" data-win="evening" onclick="toggleChip(this)">Evening</button>
+            <button class="chip-check" data-win="night" onclick="toggleChip(this)">Night</button>
+          </div></div>
+          <div class="field"><label>Amenities (hotels)</label><div class="chip-group" id="amenityChips">
+            <button class="chip-check" data-amenity="wifi" onclick="toggleChip(this)">📶 WiFi</button>
+            <button class="chip-check" data-amenity="pool" onclick="toggleChip(this)">🏊 Pool</button>
+            <button class="chip-check" data-amenity="spa" onclick="toggleChip(this)">💆 Spa</button>
+            <button class="chip-check" data-amenity="restaurant" onclick="toggleChip(this)">🍽 Restaurant</button>
+            <button class="chip-check" data-amenity="parking" onclick="toggleChip(this)">🅿️ Parking</button>
+            <button class="chip-check" data-amenity="gym" onclick="toggleChip(this)">🏋️ Gym</button>
+            <button class="chip-check" data-amenity="breakfast" onclick="toggleChip(this)">🍳 Breakfast</button>
+          </div></div>
+          <div class="field"><label><input type="checkbox" id="refundableOnlyInput" style="width:auto;min-height:auto;"> Refundable only</label>
+            <label style="margin-top:8px;">Max duration (minutes)</label><input id="maxDurationInput" type="number" placeholder="Any">
+            <label style="margin-top:8px;">Location contains</label><input id="locationInput" placeholder="e.g. Beach Road">
+          </div>
+        </div>
+        <div class="search-note" id="searchNote"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <section id="resultsSection" class="hidden">
+      <div class="section-head"><h2>Search results</h2><p id="resultsSummary"></p></div>
+      <div class="results-grid" id="resultsGrid"></div>
+    </section>
+
+    <section>
+      <div class="section-head"><h2>Popular destinations</h2><p>Tap a destination to see hotels there.</p></div>
+      <div class="carousel-nav">
+        <button class="icon-btn" onclick="scrollCarousel(-1)">←</button>
+        <button class="icon-btn" onclick="scrollCarousel(1)">→</button>
+      </div>
+      <div class="carousel-wrap">
+        <div class="dest-carousel" id="destCarousel">
+          <button class="dest-card" onclick="quickSearch('hotels','Goa')"><img src="/images/goa.jpg" alt="Goa"><div class="dest-overlay"><div class="region">India</div><div class="city">Goa</div></div></button>
+          <button class="dest-card" onclick="quickSearch('hotels','Manali')"><img src="/images/manali.jpg" alt="Manali"><div class="dest-overlay"><div class="region">India</div><div class="city">Manali</div></div></button>
+          <button class="dest-card" onclick="quickSearch('hotels','Kerala')"><img src="/images/kerala.jpg" alt="Kerala"><div class="dest-overlay"><div class="region">India</div><div class="city">Kerala</div></div></button>
+          <button class="dest-card" onclick="quickSearch('hotels','Dubai')"><img src="/images/dubai.jpg" alt="Dubai"><div class="dest-overlay"><div class="region">UAE</div><div class="city">Dubai</div></div></button>
+          <button class="dest-card" onclick="quickSearch('hotels','Jaipur')"><img src="/images/jaipur.jpg" alt="Jaipur"><div class="dest-overlay"><div class="region">India</div><div class="city">Jaipur</div></div></button>
+        </div>
+      </div>
+    </section>
+
+    <section id="dealsSection">
+      <div class="section-head"><h2>Popular flight deals</h2><p>Best live fares across our partner airlines.</p></div>
+      <div class="deal-grid" id="flightDealsGrid"><div class="skeleton" style="height:120px;"></div><div class="skeleton" style="height:120px;"></div><div class="skeleton" style="height:120px;"></div><div class="skeleton" style="height:120px;"></div></div>
+    </section>
+
+    <section class="alt" id="hotelOffersSection">
+      <div class="section-head"><h2>Hotel offers</h2><p>Handpicked stays with the biggest discounts.</p></div>
+      <div class="deal-grid" id="hotelOffersGrid"><div class="skeleton" style="height:120px;"></div><div class="skeleton" style="height:120px;"></div><div class="skeleton" style="height:120px;"></div><div class="skeleton" style="height:120px;"></div></div>
+    </section>
+
+    <section id="packagesSection">
+      <div class="section-head"><h2>Holiday packages</h2><p>Flights + hotel + transfers, bundled and simplified.</p></div>
+      <div class="package-grid" id="packagesGrid"><div class="skeleton" style="height:220px;"></div><div class="skeleton" style="height:220px;"></div><div class="skeleton" style="height:220px;"></div></div>
+    </section>
+
+    <section class="alt">
+      <div class="section-head"><h2>Bus & train offers</h2><p>Budget-friendly ground travel options.</p></div>
+      <div class="deal-grid" id="groundGrid"><div class="skeleton" style="height:120px;"></div><div class="skeleton" style="height:120px;"></div><div class="skeleton" style="height:120px;"></div><div class="skeleton" style="height:120px;"></div></div>
+    </section>
+
+    <section>
+      <div class="section-head"><h2>Travel inspiration</h2><p>Ideas and guides for your next trip.</p></div>
+      <div class="inspo-grid">
+        <div class="inspo-card" onclick="quickSearch('hotels','Goa')"><img src="/images/goa.jpg"><div class="body"><strong>Top 5 beaches in Goa</strong><p style="color:var(--text-soft);font-size:12.5px;margin:6px 0 0;">Sun, sand & seafood guide.</p></div></div>
+        <div class="inspo-card" onclick="quickSearch('hotels','Manali')"><img src="/images/manali.jpg"><div class="body"><strong>Best time to visit Manali</strong><p style="color:var(--text-soft);font-size:12.5px;margin:6px 0 0;">Snow season travel tips.</p></div></div>
+        <div class="inspo-card" onclick="quickSearch('hotels','Kerala')"><img src="/images/kerala.jpg"><div class="body"><strong>Kerala backwaters guide</strong><p style="color:var(--text-soft);font-size:12.5px;margin:6px 0 0;">Houseboats & hidden villages.</p></div></div>
+        <div class="inspo-card" onclick="quickSearch('hotels','Jaipur')"><img src="/images/jaipur.jpg"><div class="body"><strong>Jaipur heritage trail</strong><p style="color:var(--text-soft);font-size:12.5px;margin:6px 0 0;">Forts, palaces & bazaars.</p></div></div>
+      </div>
+    </section>
+
+    <section class="alt">
+      <div class="section-head"><h2>What our customers say</h2><p>Real feedback from GoTrip travellers.</p></div>
+      <div class="testimonial-grid">
+        <div class="testimonial-card"><div class="stars">★★★★★</div><p>"Booked flights and a hotel in Goa within minutes, and the PDF ticket looked super professional."</p><strong>— Ananya R.</strong></div>
+        <div class="testimonial-card"><div class="stars">★★★★★</div><p>"Loved the coupon + reward points combo at checkout. Saved a good chunk on my Jaipur trip."</p><strong>— Rahul K.</strong></div>
+        <div class="testimonial-card"><div class="stars">★★★★☆</div><p>"The AI assistant suggested a great budget split for my Kerala trip. Super handy."</p><strong>— Meera S.</strong></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head"><h2>Frequently asked questions</h2></div>
+      <div id="faqList">
+        <details class="faq-item"><summary>Is my payment secure?</summary><p>Yes — checkout uses a Razorpay-style order → payment → signature verification flow, and every completed booking is recorded on our local blockchain ledger for tamper-evidence.</p></details>
+        <details class="faq-item"><summary>How do OTP verification codes work here?</summary><p>Since this environment has no outbound internet/email access, signup OTPs are shown directly in a "demo inbox" on screen instead of being emailed — the verification logic itself works exactly like a real flow.</p></details>
+        <details class="faq-item"><summary>Can I cancel or get a refund?</summary><p>Most fares show a refundable badge and hotels show a free-cancellation badge. Check your booking status in your profile for the latest state.</p></details>
+        <details class="faq-item"><summary>How do reward points and coupons work?</summary><p>You earn ~2% of every booking amount as reward points (₹0.25 each), and can redeem them, apply a coupon, or use a demo gift card on the payment page.</p></details>
+        <details class="faq-item"><summary>Will I get a real PDF ticket?</summary><p>Yes — every confirmed booking generates a real, downloadable, print-ready A4 PDF e-ticket with your PNR, flight/hotel details and a demo QR/barcode.</p></details>
+      </div>
+    </section>
+
+    <section>
+      <div class="newsletter-box">
+        <h2 style="margin:0;">Get the best fares in your inbox</h2>
+        <p style="margin:0;opacity:.9;">Subscribe for deals on flights, hotels and holiday packages.</p>
+        <div class="newsletter-row">
+          <input id="newsletterEmail" type="email" placeholder="you@example.com">
+          <button class="btn btn-orange" onclick="subscribeNewsletter()">Subscribe</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<main id="profileView" class="container hidden" style="padding:48px 24px;">
+  <div class="section-head"><h2>Your profile & bookings</h2><p>Manage your details and track every booking's live status.</p></div>
+  <div id="profileLoggedOutNote" class="empty-note hidden">Please log in to view your profile and bookings. <button class="btn btn-primary btn-sm" onclick="openAuthModal('login')">Log in</button></div>
+  <div class="profile-grid" id="profileGrid">
+    <div class="panel">
+      <div class="profile-tabs" id="profileTabs"></div>
+    </div>
+    <div class="panel" id="profileTabContent"></div>
+  </div>
+</main>
+
+<main id="wishlistView" class="container hidden" style="padding:48px 24px;">
+  <div class="section-head"><h2>Your wishlist</h2><p>Items you've saved for later.</p></div>
+  <div id="wishlistLoggedOutNote" class="empty-note hidden">Please log in to view your wishlist. <button class="btn btn-primary btn-sm" onclick="openAuthModal('login')">Log in</button></div>
+  <div class="results-grid" id="wishlistGrid"></div>
+</main>
+
+<footer class="premium-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4>GoTrip</h4>
+        <button onclick="showHome()">Home</button>
+        <button onclick="scrollToSection('dealsSection')">Flight deals</button>
+        <button onclick="scrollToSection('packagesSection')">Holiday packages</button>
+        <button onclick="showToast('GoTrip is a demo travel platform built for this workspace.')">About us</button>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <button onclick="scrollToSection('faqList')">FAQ</button>
+        <button onclick="toggleAssistant()">Chat with AI assistant</button>
+        <button onclick="showToast('Demo support line: 1800-DEMO-GOTRIP · support@gotrip.demo')">Contact support</button>
+        <button onclick="showProfileView()">Manage booking</button>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <button onclick="showToast('This is a sandbox demo — no real payments, emails or bookings are processed.')">Terms & conditions</button>
+        <button onclick="showToast('Demo data is stored locally in this sandbox only and is never sent externally.')">Privacy policy</button>
+        <button onclick="showToast('GST details and invoices are shown on your PDF ticket.')">GST / Invoices</button>
+      </div>
+      <div class="footer-col">
+        <h4>Get the app (demo)</h4>
+        <div class="app-badges"><span class="app-badge">▶ Google Play</span><span class="app-badge"> App Store</span></div>
+        <p style="margin-top:10px;">Follow us:</p>
+        <div class="app-badges">
+          <button class="app-badge" onclick="showToast('Demo social link — no external network access in this sandbox.')">Instagram</button>
+          <button class="app-badge" onclick="showToast('Demo social link — no external network access in this sandbox.')">X / Twitter</button>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 GoTrip Demo — payments via a local Razorpay-style simulation, backed by a local blockchain ledger.</span>
+    </div>
+  </div>
+</footer>
+
+<!-- Auth Modal -->
+<div class="modal-overlay hidden" id="authModalOverlay">
+  <div class="modal-box">
+    <div class="modal-head"><h3 id="authModalTitle">Log in</h3><button class="modal-close" onclick="closeAuthModal()">✕</button></div>
+    <div id="authStepChoice">
+      <div class="auth-tabs">
+        <button class="auth-tab" id="loginTabBtn" onclick="switchAuthTab('login')">Log in</button>
+        <button class="auth-tab" id="signupTabBtn" onclick="switchAuthTab('signup')">Sign up</button>
+      </div>
+      <div id="loginForm">
+        <div class="form-field"><label>Email</label><input id="loginEmail" type="email"></div>
+        <div class="form-field"><label>Password</label><input id="loginPassword" type="password"></div>
+        <div class="error-text" id="loginError"></div>
+        <button class="btn btn-primary btn-block" onclick="handleLogin()">Log in</button>
+      </div>
+      <div id="signupForm" class="hidden">
+        <div class="form-field"><label>Full name</label><input id="signupName"></div>
+        <div class="form-field"><label>Email</label><input id="signupEmail" type="email"></div>
+        <div class="form-field"><label>Phone</label><input id="signupPhone"></div>
+        <div class="form-field"><label>Password</label><input id="signupPassword" type="password"></div>
+        <div class="error-text" id="signupError"></div>
+        <button class="btn btn-primary btn-block" onclick="handleSignup()">Create account</button>
+      </div>
+    </div>
+    <div id="authStepOtp" class="hidden">
+      <div class="demo-inbox">
+        <div>📧 Demo inbox (no real email sent in this sandbox):</div>
+        <div>Sent to <strong id="otpEmailLabel"></strong></div>
+        <div class="otp-code" id="otpCodeLabel"></div>
+      </div>
+      <div class="form-field"><label>Enter 6-digit code</label><input id="otpInput" maxlength="6"></div>
+      <div class="error-text" id="otpError"></div>
+      <button class="btn btn-primary btn-block" onclick="handleVerifyOtp()">Verify & continue</button>
+      <button class="btn btn-ghost btn-block" style="margin-top:8px;" onclick="handleResendOtp()">Resend code</button>
+    </div>
+  </div>
+</div>
+
+<!-- Detail Modal -->
+<div class="modal-overlay hidden" id="detailModalOverlay">
+  <div class="modal-box wide">
+    <div class="modal-head"><h3 id="detailTitle"></h3><button class="modal-close" onclick="closeDetailModal()">✕</button></div>
+    <div id="detailBody"></div>
+  </div>
+</div>
+
+<!-- Review Modal -->
+<div class="modal-overlay hidden" id="reviewModalOverlay">
+  <div class="modal-box">
+    <div class="modal-head"><h3>Ratings & reviews</h3><button class="modal-close" onclick="closeReviewModal()">✕</button></div>
+    <div id="reviewSummaryLine" style="margin-bottom:10px;font-weight:700;"></div>
+    <div id="reviewsList" style="max-height:220px;overflow-y:auto;margin-bottom:14px;"></div>
+    <div class="form-field"><label>Your rating</label><div class="chip-group" id="reviewStars"></div><input type="hidden" id="reviewRatingInput" value="5"></div>
+    <div class="form-field"><label>Comment</label><textarea id="reviewCommentInput"></textarea></div>
+    <div class="form-field"><label>Add a photo (optional)</label><input type="file" id="reviewImageInput" accept="image/*" onchange="handleReviewImage(event)"><img id="reviewImagePreview" class="hidden" style="max-height:90px;border-radius:8px;margin-top:6px;"></div>
+    <div class="error-text" id="reviewError"></div>
+    <button class="btn btn-primary btn-block" id="reviewSubmitBtn" onclick="submitReview()">Submit review</button>
+  </div>
+</div>
+
+<!-- Traveller Details Modal -->
+<div class="modal-overlay hidden" id="travelerDetailsModalOverlay">
+  <div class="modal-box wide">
+    <div class="modal-head"><h3 id="travelerModalTitle">Traveller details</h3><button class="modal-close" onclick="closeTravelerDetailsModal()">✕</button></div>
+    <p style="color:var(--text-soft);font-size:13px;margin-top:-6px;">Please provide traveller details. Payment is enabled only after these details are complete.</p>
+    <div class="filters-row" style="grid-template-columns:repeat(2,1fr);">
+      <div class="field"><label>Passenger Name *</label><input id="tdName" placeholder="Full name as per ID"></div>
+      <div class="field"><label>Age *</label><input id="tdAge" type="number" min="0" max="120" placeholder="30"></div>
+      <div class="field"><label>Gender *</label><select id="tdGender">
+        <option>Male</option><option>Female</option><option>Other</option><option>Prefer not to say</option>
+      </select></div>
+      <div class="field"><label>Mobile Number *</label><input id="tdMobile" placeholder="9876543210"></div>
+      <div class="field"><label>Email *</label><input id="tdEmail" type="email" placeholder="you@example.com"></div>
+      <div class="field" style="grid-column:1 / -1;"><label>Address *</label><input id="tdAddress" placeholder="House no, street, city, state, PIN"></div>
+      <div class="field"><label>Nationality *</label><input id="tdNationality" placeholder="Indian"></div>
+      <div class="field"><label>ID Proof Type *</label><select id="tdIdType">
+        <option>Aadhaar</option><option>Passport</option><option>PAN Card</option><option>Driving Licence</option><option>Voter ID</option>
+      </select></div>
+      <div class="field"><label>ID Number *</label><input id="tdIdNumber" placeholder="XXXX-XXXX-XXXX"></div>
+      <div class="field"><label>Emergency Contact *</label><input id="tdEmergencyContact" placeholder="Name & phone number"></div>
+      <div class="field"><label>Traveller Count *</label><input id="tdTravelerCount" type="number" min="1" max="9" value="1"></div>
+      <div class="field" style="grid-column:1 / -1;"><label>Special Requests</label><textarea id="tdSpecialRequests" placeholder="Wheelchair, meal preference, extra bed, etc. (optional)"></textarea></div>
+    </div>
+    <div class="error-text" id="travelerFormError"></div>
+    <div class="card-actions" style="margin-top:10px;">
+      <button class="btn btn-ghost" onclick="closeTravelerDetailsModal()">Cancel</button>
+      <button class="btn btn-orange btn-block" onclick="submitTravelerDetails()">Continue to Payment →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Payment Modal -->
+<div class="modal-overlay hidden" id="paymentModalOverlay">
+  <div class="modal-box wide">
+    <div class="modal-head"><h3>Secure checkout</h3><button class="modal-close" onclick="closePaymentModal()">✕</button></div>
+    <div id="checkoutBody">
+      <div class="razorpay-mark">🔒 Razorpay-style Secure Checkout</div>
+      <div class="pay-box" style="margin-top:12px;">
+        <div style="font-weight:800;margin-bottom:4px;" id="payItemName"></div>
+        <div style="font-size:12px;color:var(--text-soft);" id="payItemMeta"></div>
+      </div>
+
+      <div class="pm-tabs" id="pmTabs">
+        <button class="pm-tab active" data-method="upi" onclick="switchPmTab('upi')">UPI</button>
+        <button class="pm-tab" data-method="cards" onclick="switchPmTab('cards')">Cards</button>
+        <button class="pm-tab" data-method="netbanking" onclick="switchPmTab('netbanking')">Net Banking</button>
+        <button class="pm-tab" data-method="wallets" onclick="switchPmTab('wallets')">Wallets</button>
+        <button class="pm-tab" data-method="emi" onclick="switchPmTab('emi')">EMI</button>
+      </div>
+      <div id="pmPanelUpi">
+        <div class="method-grid">
+          <button class="method-opt" data-upi="Google Pay" onclick="selectMethodOpt(this)">📱 Google Pay</button>
+          <button class="method-opt" data-upi="PhonePe" onclick="selectMethodOpt(this)">📱 PhonePe</button>
+          <button class="method-opt" data-upi="Paytm" onclick="selectMethodOpt(this)">📱 Paytm</button>
+          <button class="method-opt" data-upi="BHIM" onclick="selectMethodOpt(this)">📱 BHIM</button>
+        </div>
+        <div class="form-field"><label>UPI ID</label><input id="upiIdInput" placeholder="yourname@upi"></div>
+      </div>
+      <div id="pmPanelCards" class="hidden">
+        <div class="card-brand-row"><span class="card-brand">VISA</span><span class="card-brand">Mastercard</span><span class="card-brand">RuPay</span><span class="card-brand">Amex</span></div>
+        <div class="form-field"><label>Card number</label><input id="cardNumberInput" placeholder="1234 5678 9012 3456" maxlength="19" oninput="formatCardNumber(this)"></div>
+        <div class="form-field"><label>Card holder name</label><input id="cardNameInput" placeholder="As on card"></div>
+        <div class="form-row2">
+          <div class="form-field"><label>Expiry (MM/YY)</label><input id="cardExpiryInput" placeholder="MM/YY" maxlength="5"></div>
+          <div class="form-field"><label>CVV</label><input id="cardCvvInput" placeholder="123" maxlength="3"></div>
+        </div>
+        <label style="font-size:12.5px;display:flex;gap:6px;align-items:center;"><input type="checkbox" id="saveCardInput" style="width:auto;min-height:auto;"> Save this card for future payments</label>
+      </div>
+      <div id="pmPanelNetbanking" class="hidden">
+        <div class="form-field"><label>Select your bank</label>
+          <select id="netbankBankSelect">
+            <option>State Bank of India</option><option>HDFC Bank</option><option>ICICI Bank</option>
+            <option>Axis Bank</option><option>Kotak Mahindra Bank</option><option>Punjab National Bank</option>
+            <option>Bank of Baroda</option><option>Yes Bank</option>
+          </select>
+        </div>
+      </div>
+      <div id="pmPanelWallets" class="hidden">
+        <div class="method-grid">
+          <button class="method-opt" data-wallet="Paytm Wallet" onclick="selectMethodOpt(this)">👛 Paytm Wallet</button>
+          <button class="method-opt" data-wallet="Amazon Pay" onclick="selectMethodOpt(this)">👛 Amazon Pay</button>
+          <button class="method-opt" data-wallet="Mobikwik" onclick="selectMethodOpt(this)">👛 Mobikwik</button>
+        </div>
+      </div>
+      <div id="pmPanelEmi" class="hidden">
+        <table class="emi-table"><thead><tr><th>Tenure</th><th>Monthly</th><th>Total payable</th><th>Interest</th></tr></thead><tbody id="emiTableBody"></tbody></table>
+      </div>
+
+      <div style="margin-top:14px;">
+        <div class="coupon-row"><input id="couponCodeInput" placeholder="Coupon code e.g. GOTRIP10"><button class="btn btn-ghost btn-sm" onclick="applyCouponCode()">Apply</button></div>
+        <div class="apply-msg" id="couponMsg"></div>
+        <div id="couponSuggestions"></div>
+        <div class="coupon-row"><input id="giftCardInput" placeholder="Gift card code e.g. GOTRIPGIFT1234"><button class="btn btn-ghost btn-sm" onclick="applyGiftCardCode()">Apply</button></div>
+        <div class="apply-msg" id="giftCardMsg"></div>
+        <div class="coupon-row"><input id="redeemPointsInput" type="number" placeholder="Reward points to redeem"><button class="btn btn-ghost btn-sm" onclick="applyPointsRedeem()">Apply</button></div>
+        <div class="apply-msg" id="pointsMsg"></div>
+        <label style="font-size:12.5px;display:flex;gap:6px;align-items:center;margin-bottom:8px;"><input type="checkbox" id="insuranceInput" style="width:auto;min-height:auto;" onchange="refreshFareBreakdown()"> Add travel insurance (+₹149)</label>
+      </div>
+
+      <div class="pay-box" id="fareSummaryBox"></div>
+
+      <div class="secure-row">
+        <span class="secure-badge">🔒 256-bit SSL secured</span>
+        <span class="secure-badge">🛡 PCI-DSS compliant</span>
+        <span class="secure-badge">⛓ Blockchain-verified receipt</span>
+      </div>
+      <div class="form-field"><label>Demo: simulate payment result (live gateway unavailable in this sandbox)</label>
+        <select id="simulateOutcomeInput"><option value="success">✅ Success (default)</option><option value="fail">❌ Simulate failure</option><option value="pending">⏳ Simulate pending</option></select>
+      </div>
+      <div class="error-text" id="paymentError"></div>
+      <button class="btn btn-orange btn-block" id="payNowBtn" onclick="payNow()">🔒 Pay Now</button>
+      <p style="font-size:12px;color:var(--text-soft);margin-top:10px;">This sandbox has no internet access, so this checkout simulates the full Razorpay order → payment �� signature-verification flow locally instead of contacting real payment networks.</p>
+    </div>
+    <div id="paymentResultBody" class="hidden"></div>
+  </div>
+</div>
+
+<!-- AI Assistant widget -->
+<button class="assistant-fab" id="assistantFab" onclick="toggleAssistant()">🤖</button>
+<div class="assistant-panel hidden" id="assistantPanel">
+  <div class="assistant-head"><span>GoTrip AI Assistant</span><button class="modal-close" onclick="toggleAssistant()">✕</button></div>
+  <div class="assistant-msgs" id="assistantMsgs">
+    <div class="assistant-msg bot">Hi! Ask me things like "cheapest flight to Goa", "plan a trip to Jaipur", "weather in Kerala", or "budget trip to Dubai under 30000".</div>
+  </div>
+  <div class="assistant-chips">
+    <button class="assistant-chip" onclick="askAssistantChip('Cheapest flight to Goa')">Cheapest flight to Goa</button>
+    <button class="assistant-chip" onclick="askAssistantChip('Plan a trip to Jaipur')">Plan a trip to Jaipur</button>
+    <button class="assistant-chip" onclick="askAssistantChip('Weather in Manali')">Weather in Manali</button>
+    <button class="assistant-chip" onclick="askAssistantChip('Budget trip to Dubai under 30000')">Budget trip idea</button>
+  </div>
+  <div class="assistant-input-row">
+    <input id="assistantInput" placeholder="Ask about a trip..." onkeydown="if(event.key==='Enter')sendAssistantMessage()">
+    <button class="btn btn-primary btn-sm" onclick="sendAssistantMessage()">Send</button>
+  </div>
+</div>
+
+<div class="toast hidden" id="toastBox"></div>
+
+<script>
+// ---------------- State ----------------
+const TABS = [
+  {id:'flights', label:'✈ Flights'},
+  {id:'hotels', label:'🏨 Hotels'},
+  {id:'packages', label:'🎒 Packages'},
+  {id:'trains', label:'🚆 Trains'},
+  {id:'buses', label:'🚌 Buses'}
+];
+const AMENITY_ICONS = {wifi:'📶',pool:'🏊',spa:'💆',restaurant:'🍽',parking:'🅿️',gym:'🏋️',breakfast:'🍳'};
+let state = {
+  token: localStorage.getItem('gotrip_token') || null,
+  user: null,
+  activeTab: 'flights',
+  results: [],
+  wishlist: [],
+  pendingSignupId: null,
+  pendingBookingItem: null,
+  currentReviewItem: null,
+  currentOrder: null,
+  currentFareBreakdown: null,
+  pmMethod: 'upi',
+  profileTab: 'profile',
+  travelers: [],
+  editingTravelerId: null,
+  pendingTravelerDetails: null,
+  selectedPackageDest: null,
+  reviewImageDataUrl: null,
+  livePriceInterval: null
+};
+
+function apiBase(){ return window.location.origin; }
+
+async function api(path, opts={}){
+  const headers = Object.assign({'Content-Type':'application/json'}, opts.headers||{});
+  if(state.token) headers['Authorization'] = 'Bearer ' + state.token;
+  const res = await fetch(apiBase()+path, Object.assign({}, opts, {headers}));
+  let data = null;
+  try{ data = await res.json(); }catch(e){ data = null; }
+  if(!res.ok){
+    const err = new Error((data && data.error) || 'Something went wrong');
+    err.data = data;
+    throw err;
+  }
+  return data;
+}
+
+function showToast(msg){
+  const box = document.getElementById('toastBox');
+  box.textContent = msg;
+  box.classList.remove('hidden');
+  setTimeout(()=>box.classList.add('hidden'), 2800);
+}
+function scrollToSection(id){
+  showHome();
+  setTimeout(()=>{ const el = document.getElementById(id); if(el) el.scrollIntoView({behavior:'smooth'}); }, 60);
+}
+
+// ---------------- Dark mode ----------------
+function initDarkMode(){
+  const saved = localStorage.getItem('gotrip_theme');
+  if(saved === 'dark') document.documentElement.setAttribute('data-theme','dark');
+  document.getElementById('darkToggleBtn').textContent = saved === 'dark' ? '☀️' : '🌙';
+}
+function toggleDarkMode(){
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  if(isDark){ document.documentElement.removeAttribute('data-theme'); localStorage.setItem('gotrip_theme','light'); }
+  else { document.documentElement.setAttribute('data-theme','dark'); localStorage.setItem('gotrip_theme','dark'); }
+  document.getElementById('darkToggleBtn').textContent = isDark ? '🌙' : '☀️';
+}
+
+// ---------------- Views ----------------
+function showHome(){
+  document.getElementById('homeView').classList.remove('hidden');
+  document.getElementById('profileView').classList.add('hidden');
+  document.getElementById('wishlistView').classList.add('hidden');
+}
+function showProfileView(){
+  document.getElementById('homeView').classList.add('hidden');
+  document.getElementById('wishlistView').classList.add('hidden');
+  document.getElementById('profileView').classList.remove('hidden');
+  if(!state.token){
+    document.getElementById('profileLoggedOutNote').classList.remove('hidden');
+    document.getElementById('profileGrid').classList.add('hidden');
+    return;
+  }
+  document.getElementById('profileLoggedOutNote').classList.add('hidden');
+  document.getElementById('profileGrid').classList.remove('hidden');
+  renderProfileTabs();
+  loadProfileTab(state.profileTab);
+}
+async function showWishlistView(){
+  document.getElementById('homeView').classList.add('hidden');
+  document.getElementById('profileView').classList.add('hidden');
+  document.getElementById('wishlistView').classList.remove('hidden');
+  if(!state.token){
+    document.getElementById('wishlistLoggedOutNote').classList.remove('hidden');
+    document.getElementById('wishlistGrid').innerHTML='';
+    return;
+  }
+  document.getElementById('wishlistLoggedOutNote').classList.add('hidden');
+  await loadWishlist();
+  renderWishlistView('wishlistGrid');
+}
+
+// ---------------- Header / auth state ----------------
+function renderHeader(){
+  const area = document.getElementById('headerAuthArea');
+  if(state.user){
+    const initial = (state.user.name||'?').trim().charAt(0).toUpperCase();
+    const avatarHtml = state.user.avatar ? '<img src="'+state.user.avatar+'">' : initial;
+    area.innerHTML = '<div class="account-badge" style="cursor:pointer;" onclick="showProfileView()"><span class="avatar">'+avatarHtml+'</span>'+escapeHtml(state.user.name)+'</div>';
+  } else {
+    area.innerHTML = '<button class="btn btn-ghost" onclick="openAuthModal(\'login\')">Log in</button><button class="btn btn-primary" onclick="openAuthModal(\'signup\')">Sign up</button>';
+  }
+}
+
+async function restoreSession(){
+  if(!state.token) { renderHeader(); return; }
+  try{
+    const data = await api('/api/auth/me');
+    state.user = data.user;
+  }catch(e){
+    state.token = null;
+    localStorage.removeItem('gotrip_token');
+  }
+  renderHeader();
+}
+
+function logout(){
+  state.token = null;
+  state.user = null;
+  localStorage.removeItem('gotrip_token');
+  renderHeader();
+  showToast('Logged out');
+  showHome();
+}
+
+function escapeHtml(str){
+  return String(str==null?'':str).replace(/[&<>"']/g, (c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function formatInr(n){ return '₹' + Number(n||0).toLocaleString('en-IN'); }
+function starString(rating){ const r = Math.round(rating||0); return '★'.repeat(r) + '☆'.repeat(5-r); }
+
+// ---------------- Auth modal ----------------
+function openAuthModal(mode){
+  document.getElementById('authModalOverlay').classList.remove('hidden');
+  document.getElementById('authStepChoice').classList.remove('hidden');
+  document.getElementById('authStepOtp').classList.add('hidden');
+  switchAuthTab(mode || 'login');
+}
+function closeAuthModal(){ document.getElementById('authModalOverlay').classList.add('hidden'); }
+function switchAuthTab(mode){
+  const isLogin = mode === 'login';
+  document.getElementById('authModalTitle').textContent = isLogin ? 'Log in' : 'Create your account';
+  document.getElementById('loginTabBtn').classList.toggle('active', isLogin);
+  document.getElementById('signupTabBtn').classList.toggle('active', !isLogin);
+  document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+  document.getElementById('signupForm').classList.toggle('hidden', isLogin);
+}
+
+async function handleLogin(){
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  const errBox = document.getElementById('loginError');
+  errBox.textContent = '';
+  if(!email || !password){ errBox.textContent = 'Please enter your email and password.'; return; }
+  try{
+    const data = await api('/api/auth/login', {method:'POST', body: JSON.stringify({email, password})});
+    onAuthSuccess(data);
+  }catch(e){ errBox.textContent = e.message; }
+}
+
+async function handleSignup(){
+  const name = document.getElementById('signupName').value.trim();
+  const email = document.getElementById('signupEmail').value.trim();
+  const phone = document.getElementById('signupPhone').value.trim();
+  const password = document.getElementById('signupPassword').value;
+  const errBox = document.getElementById('signupError');
+  errBox.textContent = '';
+  if(!name || !email || !password){ errBox.textContent = 'Name, email and password are required.'; return; }
+  try{
+    const data = await api('/api/auth/signup', {method:'POST', body: JSON.stringify({name, email, password, phone})});
+    state.pendingSignupId = data.pendingId;
+    document.getElementById('otpEmailLabel').textContent = data.demoInbox.to;
+    document.getElementById('otpCodeLabel').textContent = data.demoInbox.otp;
+    document.getElementById('authStepChoice').classList.add('hidden');
+    document.getElementById('authStepOtp').classList.remove('hidden');
+  }catch(e){ errBox.textContent = e.message; }
+}
+
+async function handleVerifyOtp(){
+  const code = document.getElementById('otpInput').value.trim();
+  const errBox = document.getElementById('otpError');
+  errBox.textContent = '';
+  if(!code){ errBox.textContent = 'Enter the 6-digit code.'; return; }
+  try{
+    const data = await api('/api/auth/verify-otp', {method:'POST', body: JSON.stringify({pendingId: state.pendingSignupId, otp: code})});
+    onAuthSuccess(data);
+  }catch(e){ errBox.textContent = e.message; }
+}
+
+async function handleResendOtp(){
+  try{
+    const data = await api('/api/auth/resend-otp', {method:'POST', body: JSON.stringify({pendingId: state.pendingSignupId})});
+    document.getElementById('otpEmailLabel').textContent = data.demoInbox.to;
+    document.getElementById('otpCodeLabel').textContent = data.demoInbox.otp;
+    showToast('A new code was sent to your demo inbox.');
+  }catch(e){ showToast(e.message); }
+}
+
+function onAuthSuccess(data){
+  state.token = data.token;
+  state.user = data.user;
+  localStorage.setItem('gotrip_token', data.token);
+  renderHeader();
+  closeAuthModal();
+  showToast('Welcome, ' + data.user.name + '!');
+  if(state.pendingBookingItem){
+    const item = state.pendingBookingItem;
+    state.pendingBookingItem = null;
+    openTravelerDetailsModal(item);
+  }
+}
+
+// ---------------- Search ----------------
+function renderTabs(){
+  const row = document.getElementById('tabsRow');
+  row.innerHTML = TABS.map(t => '<button class="tab-btn'+(t.id===state.activeTab?' active':'')+'" onclick="setTab(\''+t.id+'\')">'+t.label+'</button>').join('');
+}
+function setTab(id){ state.activeTab = id; renderTabs(); applyTabFields(id); }
+function quickSearch(type, city){
+  state.activeTab = type;
+  renderTabs();
+  applyTabFields(type);
+  if(type !== 'packages'){
+    document.getElementById('toInput').value = city;
+    document.getElementById('fromInput').value = '';
+  }
+  showHome();
+  doSearch();
+  setTimeout(()=>document.getElementById('resultsSection').scrollIntoView({behavior:'smooth'}), 80);
+}
+function applyTabFields(id){
+  const routeRow = document.getElementById('routeFieldsRow');
+  const pkgRow = document.getElementById('packagesFieldsRow');
+  const filtersRow = document.querySelector('.filters-row');
+  const moreFiltersBtn = document.querySelector('.more-filters-toggle');
+  if(id === 'packages'){
+    routeRow.classList.add('hidden');
+    pkgRow.classList.remove('hidden');
+    if(filtersRow) filtersRow.classList.add('hidden');
+    if(moreFiltersBtn) moreFiltersBtn.classList.add('hidden');
+    renderPackageDestChips();
+    return;
+  }
+  routeRow.classList.remove('hidden');
+  pkgRow.classList.add('hidden');
+  if(filtersRow) filtersRow.classList.remove('hidden');
+  if(moreFiltersBtn) moreFiltersBtn.classList.remove('hidden');
+  ['fromField','toField','date2Field','countBField','countCField','classField'].forEach(fid=>document.getElementById(fid).classList.remove('hidden'));
+  const classSelect = document.getElementById('classInput');
+  if(id === 'flights'){
+    document.getElementById('fromLabel').textContent = 'From (Airport / City)';
+    document.getElementById('toLabel').textContent = 'To (Airport / City)';
+    document.getElementById('date1Label').textContent = 'Departure Date';
+    document.getElementById('date2Label').textContent = 'Return Date (optional)';
+    document.getElementById('countALabel').textContent = 'Adults';
+    document.getElementById('countBLabel').textContent = 'Children';
+    document.getElementById('countCLabel').textContent = 'Infants';
+    document.getElementById('classLabel').textContent = 'Cabin Class';
+    classSelect.innerHTML = '<option value="economy">Economy</option><option value="premium_economy">Premium Economy</option><option value="business">Business</option><option value="first">First</option>';
+  } else if(id === 'hotels'){
+    document.getElementById('fromField').classList.add('hidden');
+    document.getElementById('toLabel').textContent = 'City';
+    document.getElementById('date1Label').textContent = 'Check-in Date';
+    document.getElementById('date2Label').textContent = 'Check-out Date';
+    document.getElementById('countALabel').textContent = 'Guests';
+    document.getElementById('countBLabel').textContent = 'Rooms';
+    document.getElementById('countCField').classList.add('hidden');
+    document.getElementById('classField').classList.add('hidden');
+  } else if(id === 'trains'){
+    document.getElementById('fromLabel').textContent = 'From';
+    document.getElementById('toLabel').textContent = 'To';
+    document.getElementById('date1Label').textContent = 'Journey Date';
+    document.getElementById('date2Field').classList.add('hidden');
+    document.getElementById('countALabel').textContent = 'Travellers';
+    document.getElementById('countBField').classList.add('hidden');
+    document.getElementById('countCField').classList.add('hidden');
+    document.getElementById('classLabel').textContent = 'Class';
+    classSelect.innerHTML = '<option value="sleeper">Sleeper</option><option value="ac3">AC 3-Tier</option><option value="ac2">AC 2-Tier</option><option value="chair_car">AC Chair Car</option><option value="first_ac">First AC</option>';
+  } else if(id === 'buses'){
+    document.getElementById('fromLabel').textContent = 'From';
+    document.getElementById('toLabel').textContent = 'To';
+    document.getElementById('date1Label').textContent = 'Journey Date';
+    document.getElementById('date2Field').classList.add('hidden');
+    document.getElementById('countALabel').textContent = 'Travellers';
+    document.getElementById('countBField').classList.add('hidden');
+    document.getElementById('countCField').classList.add('hidden');
+    document.getElementById('classField').classList.add('hidden');
+  }
+}
+function renderPackageDestChips(){
+  const box = document.getElementById('packageDestChips');
+  if(box.dataset.loaded){ return; }
+  box.innerHTML = 'Loading destinations…';
+  api('/api/packages/destinations').then(data=>{
+    box.dataset.loaded = '1';
+    box.innerHTML = data.destinations.map(d=>'<button class="chip-check" data-dest="'+d.slug+'" onclick=\'selectPackageDest(this,'+JSON.stringify(d.slug)+')\'>'+escapeHtml(d.name)+'</button>').join('');
+    const sel = document.getElementById('packageDurationInput');
+    sel.innerHTML = data.durations.map(c=>'<option value="'+c+'">'+c+'</option>').join('');
+    if(data.destinations.length){ selectPackageDest(box.querySelector('.chip-check'), data.destinations[0].slug); }
+  }).catch(()=>{ box.innerHTML = '<div class="empty-note">Could not load destinations.</div>'; });
+}
+function selectPackageDest(btn, slug){
+  state.selectedPackageDest = slug;
+  document.querySelectorAll('#packageDestChips .chip-check').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+}
+function toggleChip(btn){ btn.classList.toggle('active'); }
+function syncMaxPrice(val){ document.getElementById('maxPriceLabel').textContent = '(up to ' + formatInr(val) + ')'; document.getElementById('maxPriceInput').value = val === '30000' ? '' : val; }
+
+function collectFilterParams(){
+  const from = document.getElementById('fromInput').value.trim();
+  const to = document.getElementById('toInput').value.trim();
+  const minPrice = document.getElementById('minPriceInput').value;
+  const maxPrice = document.getElementById('maxPriceInput').value;
+  const maxStops = document.getElementById('maxStopsInput').value;
+  const minRating = document.getElementById('minRatingInput').value;
+  const sort = document.getElementById('sortInput').value;
+  const params = new URLSearchParams({type: state.activeTab, from, to});
+  if(minPrice) params.set('minPrice', minPrice);
+  if(maxPrice) params.set('maxPrice', maxPrice);
+  if(maxStops) params.set('maxStops', maxStops);
+  if(minRating) params.set('minRating', minRating);
+  if(sort) params.set('sort', sort);
+  const airlineCodes = Array.from(document.querySelectorAll('#airlineChips .chip-check.active')).map(b=>b.dataset.airline);
+  if(airlineCodes.length) params.set('airlines', airlineCodes.join(','));
+  const depWins = Array.from(document.querySelectorAll('#depWindowChips .chip-check.active')).map(b=>b.dataset.win);
+  if(depWins.length) params.set('depWindow', depWins.join(','));
+  const amenities = Array.from(document.querySelectorAll('#amenityChips .chip-check.active')).map(b=>b.dataset.amenity);
+  if(amenities.length) params.set('amenities', amenities.join(','));
+  if(document.getElementById('refundableOnlyInput').checked) params.set('refundableOnly','true');
+  const maxDuration = document.getElementById('maxDurationInput').value;
+  if(maxDuration) params.set('maxDuration', maxDuration);
+  const location = document.getElementById('locationInput').value.trim();
+  if(location) params.set('location', location);
+  const date1 = document.getElementById('date1Input').value;
+  const date2 = document.getElementById('date2Input').value;
+  const countA = document.getElementById('countAInput').value;
+  const countB = document.getElementById('countBInput').value;
+  const countC = document.getElementById('countCInput').value;
+  const classVal = document.getElementById('classInput').value;
+  if(state.activeTab === 'flights'){
+    if(date1) params.set('departDate', date1);
+    if(date2) params.set('returnDate', date2);
+    params.set('adults', countA || '1');
+    params.set('children', countB || '0');
+    params.set('infants', countC || '0');
+    if(classVal) params.set('cabinClass', classVal);
+  } else if(state.activeTab === 'hotels'){
+    if(date1) params.set('checkIn', date1);
+    if(date2) params.set('checkOut', date2);
+    params.set('guests', countA || '1');
+    params.set('rooms', countB || '1');
+  } else if(state.activeTab === 'trains' || state.activeTab === 'buses'){
+    if(date1) params.set('journeyDate', date1);
+    params.set('travelers', countA || '1');
+    if(state.activeTab === 'trains' && classVal) params.set('trainClass', classVal);
+  }
+  return {params, from, to};
+}
+
+async function doSearch(){
+  if(state.activeTab === 'packages') return doPackageSearch();
+  const {params, to} = collectFilterParams();
+  document.getElementById('searchNote').textContent = 'Searching...';
+  document.getElementById('resultsSection').classList.remove('hidden');
+  document.getElementById('resultsGrid').innerHTML = '<div class="skeleton" style="height:110px;margin-bottom:10px;"></div><div class="skeleton" style="height:110px;margin-bottom:10px;"></div><div class="skeleton" style="height:110px;"></div>';
+  try{
+    const data = await api('/api/search?' + params.toString());
+    state.results = data.results;
+    if(state.token) await loadWishlist();
+    document.getElementById('searchNote').textContent = data.results.length + ' results found for ' + state.activeTab + (to?(' to '+to):'') + '.';
+    renderResults();
+  }catch(e){
+    document.getElementById('searchNote').textContent = e.message;
+    document.getElementById('resultsGrid').innerHTML = '<div class="empty-note">'+escapeHtml(e.message)+'</div>';
+  }
+}
+
+async function doPackageSearch(){
+  if(!state.selectedPackageDest){ showToast('Please choose a destination first.'); return; }
+  const duration = document.getElementById('packageDurationInput').value || '3D/2N';
+  document.getElementById('searchNote').textContent = 'Searching...';
+  document.getElementById('resultsSection').classList.remove('hidden');
+  document.getElementById('resultsGrid').innerHTML = '<div class="skeleton" style="height:110px;"></div>';
+  try{
+    const params = new URLSearchParams({type:'packages', to: state.selectedPackageDest, duration});
+    const data = await api('/api/search?' + params.toString());
+    state.results = data.results;
+    if(state.token) await loadWishlist();
+    document.getElementById('searchNote').textContent = data.results.length + ' package(s) found.';
+    renderResults();
+  }catch(e){
+    document.getElementById('searchNote').textContent = e.message;
+    document.getElementById('resultsGrid').innerHTML = '<div class="empty-note">'+escapeHtml(e.message)+'</div>';
+  }
+}
+
+function isWishlisted(name){
+  return state.wishlist.some(w => w.itemName === name);
+}
+
+function mapLink(address){
+  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(address||'');
+}
+
+function buildFlightCard(r){
+  const wished = isWishlisted(r.name);
+  const layover = r.layoverCity ? '<div class="layover-chip">via '+escapeHtml(r.layoverCity)+' · '+r.layoverMins+'m layover</div>' : '';
+  const durLabel = r.durationMins ? Math.floor(r.durationMins/60)+'h '+(r.durationMins%60)+'m' : '';
+  return '<div class="result-card fade-up" data-price-id="'+escapeHtml(r.id)+'" data-base-price="'+r.price+'">'+
+    '<div class="flight-card-top">'+
+      '<div class="flight-id"><div class="airline-logo">'+escapeHtml(r.airlineCode||'')+'</div><div><div class="flight-name">'+escapeHtml(r.name)+'</div><div class="flight-sub">'+escapeHtml(r.aircraft||'')+' · '+escapeHtml(r.from)+' → '+escapeHtml(r.to)+'</div></div></div>'+
+      '<span class="refund-badge '+(r.refundable?'yes':'no')+'">'+(r.refundable?'Refundable':'Non-refundable')+'</span>'+
+    '</div>'+
+    '<div class="timeline"><div class="pt"><div class="time">'+escapeHtml(r.depTime||'')+'</div><div class="term">Terminal '+escapeHtml(r.terminalDep||'-')+'</div></div>'+
+      '<div class="mid"><div class="line"></div><div class="plane">✈</div><div class="dur">'+durLabel+(r.stops?(' · '+r.stops+' stop'):' · Non-stop')+'</div>'+layover+'</div>'+
+      '<div class="pt"><div class="time">'+escapeHtml(r.arrTime||'')+'</div><div class="term">Terminal '+escapeHtml(r.terminalArr||'-')+'</div></div></div>'+
+    '<div class="flight-meta-grid"><div>🍽 '+escapeHtml(r.meal||'')+'</div><div>🧳 '+escapeHtml(r.baggage||'')+'</div><div>🌱 '+r.carbonKg+'kg CO₂</div><div><span class="seat-badge">'+r.seatsAvailable+' seats left</span></div></div>'+
+    '<details style="margin-bottom:10px;"><summary style="cursor:pointer;font-size:12.5px;color:var(--blue);font-weight:700;">View fare policy</summary><p style="font-size:12.5px;color:var(--text-soft);">'+escapeHtml(r.policy||'')+'</p></details>'+
+    '<div class="card-actions">'+
+      '<div class="live-price-row"><span class="live-dot"></span><span class="result-price" data-live-price>'+formatInr(r.price)+'</span><span style="font-size:10.5px;color:var(--text-soft);">live fare (simulated)</span></div>'+
+      '<a style="cursor:pointer;text-decoration:underline;font-size:12px;" onclick=\'openReviewModal('+JSON.stringify(r.name)+')\'>'+(r.rating?r.rating.toFixed(1)+'★':'Rate it')+(r.reviews&&r.reviews.count?(' ('+r.reviews.count+' reviews)'):' · No reviews yet')+'</a>'+
+      '<button class="wish-btn'+(wished?' active':'')+'" onclick=\'toggleWishlist('+JSON.stringify(r.name)+','+JSON.stringify(state.activeTab)+','+r.price+')\'>'+(wished?'❤️':'🤍')+'</button>'+
+      '<button class="btn btn-ghost btn-sm" onclick=\'openDetailModal('+JSON.stringify(Object.assign({}, r, {type: state.activeTab}))+')\'>View details</button>'+
+      '<button class="btn btn-orange" onclick=\'startBooking('+JSON.stringify(Object.assign({}, r, {type: state.activeTab}))+')\'>Book</button>'+
+    '</div>'+
+  '</div>';
+}
+
+function buildHotelCard(r){
+  const wished = isWishlisted(r.name);
+  const img = '/images/'+(r.images&&r.images[0]?r.images[0]:'hero.jpg');
+  const amenities = (r.amenities||[]).map(a=>'<span class="amenity-chip">'+(AMENITY_ICONS[a]||'')+' '+escapeHtml((r.amenityLabels&&r.amenityLabels[r.amenities.indexOf(a)])||a)+'</span>').join('');
+  const reviewsText = r.reviews && r.reviews.count ? (r.reviews.average+'★ ('+r.reviews.count+' verified reviews)') : 'No verified reviews yet';
+  return '<div class="result-card hotel-card fade-up">'+
+    '<div class="hotel-img-wrap"><img src="'+img+'" alt="'+escapeHtml(r.name)+'" onerror="this.src=\'/images/hero.jpg\'">'+
+      '<div class="hotel-badges">'+(r.discountPct?'<span class="discount-badge">'+r.discountPct+'% OFF</span>':'')+'</div>'+
+      '<button class="gallery-btn" onclick=\'openGallery('+JSON.stringify(r.images||[])+','+JSON.stringify(r.name)+')\'>🖼 View gallery ('+((r.images||[]).length)+')</button>'+
+    '</div>'+
+    '<div class="hotel-body">'+
+      '<div class="prop-badges">'+(r.freeCancellation?'<span class="prop-badge cancel">Free cancellation</span>':'')+(r.coupleFriendly?'<span class="prop-badge couple">Couple friendly</span>':'')+'</div>'+
+      '<div class="flight-name">'+escapeHtml(r.name)+'</div>'+
+      '<div class="flight-sub">'+escapeHtml(r.roomType||'')+' · <span class="map-link" onclick=\'window.open('+JSON.stringify(mapLink(r.address))+',"_blank")\'>📍 '+escapeHtml(r.address||r.to)+'</span></div>'+
+      '<div class="result-rating" style="margin:6px 0;"><span class="stars">'+starString(r.rating)+'</span> '+(r.rating?r.rating.toFixed(1):'')+' · <a style="cursor:pointer;text-decoration:underline;" onclick=\'openReviewModal('+JSON.stringify(r.name)+')\'>'+reviewsText+'</a></div>'+
+      '<div class="amenity-row">'+amenities+'</div>'+
+      '<div class="map-box">🗺 Map preview — '+escapeHtml(r.address||'')+'<br><a class="map-link" href="'+mapLink(r.address)+'" target="_blank" rel="noopener">Open in Google Maps ↗</a></div>'+
+      '<div class="pay-box" style="margin:10px 0;"><div class="pay-row"><span>Room price / night</span><span>'+(r.originalPrice?('<span class="strike">'+formatInr(r.originalPrice)+'</span> '):'')+formatInr(r.price)+'</span></div><div class="pay-row"><span>Taxes & fees</span><span>Included</span></div></div>'+
+      '<div class="card-actions">'+
+        '<button class="wish-btn'+(wished?' active':'')+'" onclick=\'toggleWishlist('+JSON.stringify(r.name)+','+JSON.stringify(state.activeTab)+','+r.price+')\'>'+(wished?'❤️':'🤍')+'</button>'+
+        '<button class="btn btn-ghost btn-sm" onclick=\'openDetailModal('+JSON.stringify(Object.assign({}, r, {type: state.activeTab}))+')\'>View details</button>'+
+        '<button class="btn btn-orange" onclick=\'startBooking('+JSON.stringify(Object.assign({}, r, {type: state.activeTab}))+')\'>Book Now</button>'+
+      '</div>'+
+    '</div>'+
+  '</div>';
+}
+
+function buildGenericCard(r, type){
+  const wished = isWishlisted(r.name);
+  const durLabel = r.durationMins ? Math.floor(r.durationMins/60)+'h '+(r.durationMins%60)+'m' : '';
+  let metaLine = '';
+  if(type==='packages'){
+    metaLine = (r.highlights||[]).map(h=>'<span class="highlight-chip">'+escapeHtml(h)+'</span>').join('');
+  } else if(type==='trains'){
+    metaLine = escapeHtml(r.operator||'')+' · '+escapeHtml(r.className||'')+' · Platform '+escapeHtml(r.platform||'-')+' · '+r.seatsAvailable+' seats left';
+  } else if(type==='buses'){
+    metaLine = escapeHtml(r.operator||'')+' · '+escapeHtml(r.busType||'')+' · '+escapeHtml(r.boardingPoint||'')+' · '+r.seatsAvailable+' seats left';
+  }
+  const timeRow = (type==='trains'||type==='buses') ? '<div class="timeline"><div class="pt"><div class="time">'+escapeHtml(r.depTime||'')+'</div><div class="term">Departure</div></div><div class="mid"><div class="line"></div><div class="plane">'+(type==='trains'?'🚆':'🚌')+'</div><div class="dur">'+durLabel+'</div></div><div class="pt"><div class="time">'+escapeHtml(r.arrTime||'')+'</div><div class="term">Arrival</div></div></div>' : '';
+  return '<div class="result-card fade-up">'+
+    '<div class="flight-card-top"><div class="flight-name">'+escapeHtml(r.name)+'</div>'+(r.rating?'<span class="stars">'+starString(r.rating)+'</span>':'')+'</div>'+
+    '<div class="flight-sub" style="margin-bottom:8px;">'+metaLine+'</div>'+
+    timeRow+
+    '<div class="card-actions">'+
+      '<div class="result-price">'+formatInr(r.price)+'</div>'+
+      '<a style="cursor:pointer;text-decoration:underline;font-size:12px;" onclick=\'openReviewModal('+JSON.stringify(r.name)+')\'>'+(r.reviews&&r.reviews.count?(r.reviews.average+'★ ('+r.reviews.count+')'):'Rate it')+'</a>'+
+      '<button class="wish-btn'+(wished?' active':'')+'" onclick=\'toggleWishlist('+JSON.stringify(r.name)+','+JSON.stringify(type)+','+r.price+')\'>'+(wished?'❤️':'🤍')+'</button>'+
+      '<button class="btn btn-ghost btn-sm" onclick=\'openDetailModal('+JSON.stringify(Object.assign({}, r, {type}))+')\'>View details</button>'+
+      '<button class="btn btn-orange" onclick=\'startBooking('+JSON.stringify(Object.assign({}, r, {type}))+')\'>Book Now</button>'+
+    '</div>'+
+  '</div>';
+}
+
+function renderResults(){
+  const grid = document.getElementById('resultsGrid');
+  document.getElementById('resultsSummary').textContent = state.activeTab.charAt(0).toUpperCase()+state.activeTab.slice(1)+' matching your search';
+  stopLivePriceSimulation();
+  if(!state.results.length){
+    grid.innerHTML = '<div class="empty-note">No results. Try adjusting your filters.</div>';
+    return;
+  }
+  grid.innerHTML = state.results.map(r => {
+    if(state.activeTab==='flights') return buildFlightCard(r);
+    if(state.activeTab==='hotels') return buildHotelCard(r);
+    return buildGenericCard(r, state.activeTab);
+  }).join('');
+  if(state.activeTab==='flights') startLivePriceSimulation();
+}
+
+function startLivePriceSimulation(){
+  stopLivePriceSimulation();
+  state.livePriceInterval = setInterval(()=>{
+    document.querySelectorAll('[data-price-id]').forEach(card=>{
+      const base = Number(card.dataset.basePrice);
+      const jitter = Math.round(base * (Math.random()*0.03 - 0.015));
+      const el = card.querySelector('[data-live-price]');
+      if(el) el.textContent = formatInr(base + jitter);
+    });
+  }, 4000);
+}
+function stopLivePriceSimulation(){ if(state.livePriceInterval){ clearInterval(state.livePriceInterval); state.livePriceInterval = null; } }
+
+function openGallery(images, name){
+  const imgs = (images&&images.length?images:['hero.jpg']).map(i=>'<img src="/images/'+i+'" style="width:100%;border-radius:8px;margin-bottom:8px;" onerror="this.style.display=\'none\'">').join('');
+  document.getElementById('detailTitle').textContent = name + ' — photo gallery';
+  document.getElementById('detailBody').innerHTML = imgs;
+  document.getElementById('detailModalOverlay').classList.remove('hidden');
+}
+function closeDetailModal(){ document.getElementById('detailModalOverlay').classList.add('hidden'); }
+
+// ---------------- Wishlist ----------------
+async function loadWishlist(){
+  try{
+    const data = await api('/api/wishlist');
+    state.wishlist = data.wishlist;
+  }catch(e){ state.wishlist = []; }
+}
+async function toggleWishlist(itemName, type, price){
+  if(!state.token){ openAuthModal('login'); return; }
+  try{
+    await api('/api/wishlist', {method:'POST', body: JSON.stringify({itemName, type, price})});
+    await loadWishlist();
+    if(!document.getElementById('homeView').classList.contains('hidden')) renderResults();
+    if(!document.getElementById('wishlistView').classList.contains('hidden')) renderWishlistView('wishlistGrid');
+    if(state.profileTab==='wishlist') renderWishlistView('profileWishlistGrid');
+    showToast('Wishlist updated');
+  }catch(e){ showToast(e.message); }
+}
+function renderWishlistView(containerId){
+  const grid = document.getElementById(containerId);
+  if(!grid) return;
+  if(!state.wishlist.length){ grid.innerHTML = '<div class="empty-note">Your wishlist is empty. Tap the heart on any search result to save it.</div>'; return; }
+  grid.innerHTML = state.wishlist.map(w => (
+    '<div class="result-card"><div class="result-main"><div class="name" style="font-weight:800;">'+escapeHtml(w.itemName)+'</div><div class="meta" style="color:var(--text-soft);font-size:12.5px;">'+escapeHtml(w.type)+'</div></div>'+
+    '<div class="card-actions" style="margin-top:8px;"><div class="result-price">'+formatInr(w.price)+'</div>'+
+    '<button class="wish-btn active" onclick=\'toggleWishlist('+JSON.stringify(w.itemName)+','+JSON.stringify(w.type)+','+(w.price||0)+')\'>❤️</button></div></div>'
+  )).join('');
+}
+
+// ---------------- Reviews ----------------
+function renderReviewStars(){
+  const cur = Number(document.getElementById('reviewRatingInput').value)||5;
+  const box = document.getElementById('reviewStars');
+  box.innerHTML = [1,2,3,4,5].map(n=>'<button class="chip-check'+(n<=cur?' active':'')+'" onclick=\'setReviewRating('+n+')\'>'+('★'.repeat(n))+'</button>').join('');
+}
+function setReviewRating(n){ document.getElementById('reviewRatingInput').value = n; renderReviewStars(); }
+function handleReviewImage(evt){
+  const file = evt.target.files[0];
+  if(!file) return;
+  if(file.size > 900000){ showToast('Please choose an image under 900KB.'); evt.target.value=''; return; }
+  const reader = new FileReader();
+  reader.onload = () => {
+    state.reviewImageDataUrl = reader.result;
+    const prev = document.getElementById('reviewImagePreview');
+    prev.src = reader.result;
+    prev.classList.remove('hidden');
+  };
+  reader.readAsDataURL(file);
+}
+async function openReviewModal(itemName){
+  state.currentReviewItem = itemName;
+  state.reviewImageDataUrl = null;
+  document.getElementById('reviewImagePreview').classList.add('hidden');
+  document.getElementById('reviewImageInput').value = '';
+  document.getElementById('reviewCommentInput').value = '';
+  document.getElementById('reviewRatingInput').value = 5;
+  renderReviewStars();
+  document.getElementById('reviewModalOverlay').classList.remove('hidden');
+  document.getElementById('reviewError').textContent = '';
+  await loadReviews(itemName);
+}
+function closeReviewModal(){ document.getElementById('reviewModalOverlay').classList.add('hidden'); }
+async function loadReviews(itemName){
+  try{
+    const data = await api('/api/reviews?itemName=' + encodeURIComponent(itemName));
+    document.getElementById('reviewSummaryLine').textContent = itemName + ' — ' + (data.summary.average ? data.summary.average+'★ average from '+data.summary.count+' review(s)' : 'No reviews yet');
+    document.getElementById('reviewsList').innerHTML = data.reviews.map(r => {
+      const mine = state.user && r.userId === state.user.id;
+      const img = r.imageUrl ? '<img src="'+r.imageUrl+'" style="max-height:60px;border-radius:6px;margin-top:6px;">' : '';
+      const editedTag = r.editedAt ? ' (edited)' : '';
+      const ownerBtns = mine ? '<div style="margin-top:6px;"><button class="btn btn-ghost btn-sm" onclick=\'startEditReview('+JSON.stringify(r._id)+','+r.rating+','+JSON.stringify(r.comment||'')+')\'>Edit</button> <button class="btn btn-ghost btn-sm" onclick=\'deleteReview('+JSON.stringify(r._id)+')\'>Delete</button></div>' : '';
+      return '<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;"><strong>'+'★'.repeat(r.rating)+'</strong>'+editedTag+' '+escapeHtml(r.comment||'')+img+'<div style="color:var(--text-soft);font-size:11.5px;">by '+escapeHtml(r.userName)+'</div>'+ownerBtns+'</div>';
+    }).join('') || '<div class="empty-note">Be the first to review.</div>';
+  }catch(e){ showToast(e.message); }
+}
+let editingReviewId = null;
+function startEditReview(id, rating, comment){
+  editingReviewId = id;
+  document.getElementById('reviewRatingInput').value = rating;
+  renderReviewStars();
+  document.getElementById('reviewCommentInput').value = comment;
+  document.getElementById('reviewSubmitBtn').textContent = 'Update review';
+}
+async function deleteReview(id){
+  try{
+    await api('/api/reviews/'+id, {method:'DELETE'});
+    await loadReviews(state.currentReviewItem);
+    showToast('Review deleted');
+  }catch(e){ showToast(e.message); }
+}
+async function submitReview(){
+  if(!state.token){ closeReviewModal(); openAuthModal('login'); return; }
+  const rating = document.getElementById('reviewRatingInput').value;
+  const comment = document.getElementById('reviewCommentInput').value.trim();
+  const errBox = document.getElementById('reviewError');
+  errBox.textContent = '';
+  try{
+    if(editingReviewId){
+      await api('/api/reviews/'+editingReviewId, {method:'PUT', body: JSON.stringify({rating, comment, imageUrl: state.reviewImageDataUrl})});
+      editingReviewId = null;
+      document.getElementById('reviewSubmitBtn').textContent = 'Submit review';
+      showToast('Review updated');
+    } else {
+      await api('/api/reviews', {method:'POST', body: JSON.stringify({itemName: state.currentReviewItem, rating, comment, imageUrl: state.reviewImageDataUrl})});
+      showToast('Thanks for your review!');
+    }
+    document.getElementById('reviewCommentInput').value = '';
+    state.reviewImageDataUrl = null;
+    document.getElementById('reviewImagePreview').classList.add('hidden');
+    await loadReviews(state.currentReviewItem);
+  }catch(e){ errBox.textContent = e.message; }
+}
+
+// ---------------- Detail modal ----------------
+function openDetailModal(item){
+  document.getElementById('detailTitle').textContent = item.name;
+  let html = '';
+  if(item.type==='hotels'){
+    const imgs = (item.images&&item.images.length?item.images:['hero.jpg']);
+    html += '<div class="detail-gallery"><img src="/images/'+imgs[0]+'" onerror="this.src=\'/images/hero.jpg\'"><div class="side">'+ (imgs.slice(1,3).map(i=>'<img src="/images/'+i+'" onerror="this.style.display=\'none\'">').join('')) +'</div></div>';
+    html += '<div class="prop-badges">'+(item.freeCancellation?'<span class="prop-badge cancel">Free cancellation</span>':'')+(item.coupleFriendly?'<span class="prop-badge couple">Couple friendly</span>':'')+(item.discountPct?'<span class="discount-badge">'+item.discountPct+'% OFF</span>':'')+'</div>';
+    html += '<p>'+escapeHtml(item.roomType||'')+' · '+starString(item.rating)+' '+(item.rating?item.rating.toFixed(1):'')+'</p>';
+    html += '<div class="amenity-row">'+(item.amenities||[]).map(a=>'<span class="amenity-chip">'+(AMENITY_ICONS[a]||'')+' '+escapeHtml(a)+'</span>').join('')+'</div>';
+    html += '<div class="map-box">🗺 '+escapeHtml(item.address||'')+'<br><a class="map-link" href="'+mapLink(item.address)+'" target="_blank" rel="noopener">Open in Google Maps ↗</a></div>';
+    html += '<div class="pay-box"><div class="pay-row"><span>Room price / night</span><span>'+formatInr(item.price)+'</span></div><div class="pay-row"><span>Taxes & fees</span><span>Included</span></div><div class="pay-row total"><span>Total</span><span>'+formatInr(item.price)+'</span></div></div>';
+  } else if(item.type==='flights'){
+    html += '<p><strong>'+escapeHtml(item.airlineName||'')+'</strong> '+escapeHtml(item.flightNo||'')+' · '+escapeHtml(item.aircraft||'')+'</p>';
+    html += '<div class="timeline"><div class="pt"><div class="time">'+escapeHtml(item.depTime||'')+'</div><div class="term">Terminal '+escapeHtml(item.terminalDep||'-')+'</div></div><div class="mid"><div class="line"></div><div class="plane">✈</div></div><div class="pt"><div class="time">'+escapeHtml(item.arrTime||'')+'</div><div class="term">Terminal '+escapeHtml(item.terminalArr||'-')+'</div></div></div>';
+    html += '<p>🍽 '+escapeHtml(item.meal||'')+' · 🧳 '+escapeHtml(item.baggage||'')+' · 🌱 '+item.carbonKg+'kg CO₂ · '+item.seatsAvailable+' seats left</p>';
+    html += '<p style="color:var(--text-soft);font-size:13px;">'+escapeHtml(item.policy||'')+'</p>';
+  } else {
+    html += '<p>'+escapeHtml(item.meta||'')+'</p>';
+    if(item.highlights) html += '<div>'+item.highlights.map(h=>'<span class="highlight-chip">'+escapeHtml(h)+'</span>').join('')+'</div>';
+    html += '<div class="pay-box" style="margin-top:10px;"><div class="pay-row total"><span>Price</span><span>'+formatInr(item.price)+'</span></div></div>';
+  }
+  html += '<div class="card-actions" style="margin-top:14px;"><button class="btn btn-orange btn-block" onclick=\'closeDetailModal();startBooking('+JSON.stringify(item)+')\'>Book Now — '+formatInr(item.price)+'</button></div>';
+  document.getElementById('detailBody').innerHTML = html;
+  document.getElementById('detailModalOverlay').classList.remove('hidden');
+}
+
+// ---------------- Booking & Payment ----------------
+function startBooking(item){
+  if(!state.token){ state.pendingBookingItem = item; openAuthModal('login'); return; }
+  openTravelerDetailsModal(item);
+}
+function openTravelerDetailsModal(item){
+  state.pendingBookingItem = item;
+  const u = state.user || {};
+  document.getElementById('travelerFormError').textContent = '';
+  document.getElementById('tdName').value = u.name || '';
+  document.getElementById('tdAge').value = '';
+  document.getElementById('tdGender').value = 'Prefer not to say';
+  document.getElementById('tdMobile').value = u.phone || '';
+  document.getElementById('tdEmail').value = u.email || '';
+  document.getElementById('tdAddress').value = '';
+  document.getElementById('tdNationality').value = 'Indian';
+  document.getElementById('tdIdType').value = 'Aadhaar';
+  document.getElementById('tdIdNumber').value = '';
+  document.getElementById('tdEmergencyContact').value = '';
+  document.getElementById('tdTravelerCount').value = (item.adults ? (Number(item.adults)+Number(item.children||0)) : 1) || 1;
+  document.getElementById('tdSpecialRequests').value = '';
+  document.getElementById('travelerModalTitle').textContent = 'Traveller details — ' + item.name;
+  document.getElementById('travelerDetailsModalOverlay').classList.remove('hidden');
+}
+function closeTravelerDetailsModal(){ document.getElementById('travelerDetailsModalOverlay').classList.add('hidden'); }
+function submitTravelerDetails(){
+  const val = (id) => document.getElementById(id).value.trim();
+  const errBox = document.getElementById('travelerFormError');
+  const details = {
+    name: val('tdName'), age: val('tdAge'), gender: document.getElementById('tdGender').value,
+    mobile: val('tdMobile'), email: val('tdEmail'), address: val('tdAddress'), nationality: val('tdNationality'),
+    idProofType: document.getElementById('tdIdType').value, idNumber: val('tdIdNumber'),
+    emergencyContact: val('tdEmergencyContact'), travelerCount: Number(val('tdTravelerCount')) || 1,
+    specialRequests: val('tdSpecialRequests')
+  };
+  const required = ['name','age','gender','mobile','email','address','nationality','idProofType','idNumber','emergencyContact'];
+  const missing = required.filter(k => !String(details[k]||'').trim());
+  if(missing.length){ errBox.textContent = 'Please fill in all required traveller details before continuing.'; return; }
+  if(!/^\S+@\S+\.\S+$/.test(details.email)){ errBox.textContent = 'Please enter a valid email address.'; return; }
+  if(!/^[0-9+\-\s]{7,15}$/.test(details.mobile)){ errBox.textContent = 'Please enter a valid mobile number.'; return; }
+  state.pendingTravelerDetails = details;
+  closeTravelerDetailsModal();
+  openPaymentModal(state.pendingBookingItem);
+}
+async function openPaymentModal(item){
+  state.pendingBookingItem = item;
+  state.pmMethod = 'upi';
+  document.getElementById('checkoutBody').classList.remove('hidden');
+  document.getElementById('paymentResultBody').classList.add('hidden');
+  document.getElementById('payItemName').textContent = item.name;
+  document.getElementById('payItemMeta').textContent = (item.type||'').toUpperCase() + (item.from?(' · '+item.from+' → '+item.to):'') + ' · Base price ' + formatInr(item.price);
+  document.getElementById('couponCodeInput').value = '';
+  document.getElementById('giftCardInput').value = '';
+  document.getElementById('redeemPointsInput').value = '';
+  document.getElementById('insuranceInput').checked = false;
+  document.getElementById('couponMsg').textContent = '';
+  document.getElementById('giftCardMsg').textContent = '';
+  document.getElementById('pointsMsg').textContent = '';
+  document.getElementById('paymentError').textContent = '';
+  switchPmTab('upi');
+  try{
+    const coupData = await api('/api/coupons');
+    document.getElementById('couponSuggestions').innerHTML = coupData.coupons.map(c=>'<span class="coupon-chip" onclick=\'applyCouponFromChip('+JSON.stringify(c.code)+')\'>'+c.code+' — '+c.description+'</span>').join('');
+  }catch(e){}
+  try{
+    const emiData = await api('/api/payments/emi-plans?amount=' + item.price);
+    document.getElementById('emiTableBody').innerHTML = emiData.plans.map(p=>'<tr><td>'+p.tenureMonths+' months</td><td>'+formatInr(p.monthlyAmount)+'</td><td>'+formatInr(p.totalPayable)+'</td><td>'+p.interestRate+'%</td></tr>').join('');
+  }catch(e){}
+  await refreshFareBreakdown();
+  document.getElementById('paymentModalOverlay').classList.remove('hidden');
+}
+function closePaymentModal(){ document.getElementById('paymentModalOverlay').classList.add('hidden'); }
+function switchPmTab(method){
+  state.pmMethod = method;
+  document.querySelectorAll('.pm-tab').forEach(b=>b.classList.toggle('active', b.dataset.method===method));
+  ['upi','cards','netbanking','wallets','emi'].forEach(m=>{
+    document.getElementById('pmPanel'+m.charAt(0).toUpperCase()+m.slice(1)).classList.toggle('hidden', m!==method);
+  });
+}
+function selectMethodOpt(btn){
+  const group = btn.parentElement;
+  Array.from(group.children).forEach(c=>c.classList.remove('active'));
+  btn.classList.add('active');
+}
+function formatCardNumber(input){
+  let v = input.value.replace(/\D/g,'').slice(0,16);
+  input.value = v.replace(/(.{4})/g,'$1 ').trim();
+}
+async function refreshFareBreakdown(){
+  const item = state.pendingBookingItem;
+  if(!item) return;
+  const couponCode = document.getElementById('couponCodeInput').dataset.applied || '';
+  const giftCardCode = document.getElementById('giftCardInput').dataset.applied || '';
+  const redeemPoints = Number(document.getElementById('redeemPointsInput').dataset.applied || 0);
+  const insurance = document.getElementById('insuranceInput').checked;
+  try{
+    const data = await api('/api/payments/fare-breakdown', {method:'POST', body: JSON.stringify({baseFare: item.price, couponCode, giftCardCode, redeemPoints, insurance})});
+    state.currentFareBreakdown = data.breakdown;
+    renderFareSummary(data.breakdown);
+  }catch(e){ showToast(e.message); }
+}
+function renderFareSummary(b){
+  document.getElementById('fareSummaryBox').innerHTML =
+    '<div class="pay-row"><span>Base Fare</span><span>'+formatInr(b.baseFare)+'</span></div>'+
+    '<div class="pay-row"><span>Taxes</span><span>'+formatInr(b.taxes)+'</span></div>'+
+    '<div class="pay-row"><span>Convenience Fee</span><span>'+formatInr(b.convenienceFee)+'</span></div>'+
+    (b.insurance?('<div class="pay-row"><span>Insurance</span><span>'+formatInr(b.insurance)+'</span></div>'):'')+
+    (b.couponDiscount?('<div class="pay-row discount"><span>Coupon Discount</span><span>-'+formatInr(b.couponDiscount)+'</span></div>'):'')+
+    (b.giftCardApplied?('<div class="pay-row discount"><span>Gift Card Applied</span><span>-'+formatInr(b.giftCardApplied)+'</span></div>'):'')+
+    (b.pointsValue?('<div class="pay-row discount"><span>Reward Points Redeemed</span><span>-'+formatInr(b.pointsValue)+'</span></div>'):'')+
+    (b.discount?('<div class="pay-row discount"><span>Discount</span><span>-'+formatInr(b.discount)+'</span></div>'):'')+
+    '<div class="pay-row total"><span>Final Amount</span><span>'+formatInr(b.finalAmount)+'</span></div>';
+}
+async function applyCouponCode(){
+  const code = document.getElementById('couponCodeInput').value.trim();
+  const msg = document.getElementById('couponMsg');
+  if(!code){ msg.textContent = 'Enter a coupon code.'; msg.className='apply-msg err'; return; }
+  try{
+    await api('/api/payments/apply-coupon', {method:'POST', body: JSON.stringify({code, baseFare: state.pendingBookingItem.price})});
+    document.getElementById('couponCodeInput').dataset.applied = code;
+    msg.textContent = 'Coupon applied!'; msg.className='apply-msg ok';
+    await refreshFareBreakdown();
+  }catch(e){ msg.textContent = e.message; msg.className='apply-msg err'; }
+}
+function applyCouponFromChip(code){ document.getElementById('couponCodeInput').value = code; applyCouponCode(); }
+async function applyGiftCardCode(){
+  const code = document.getElementById('giftCardInput').value.trim();
+  const msg = document.getElementById('giftCardMsg');
+  if(!code){ msg.textContent = 'Enter a gift card code.'; msg.className='apply-msg err'; return; }
+  try{
+    const data = await api('/api/payments/apply-giftcard', {method:'POST', body: JSON.stringify({code})});
+    document.getElementById('giftCardInput').dataset.applied = code;
+    msg.textContent = 'Gift card worth '+formatInr(data.value)+' applied!'; msg.className='apply-msg ok';
+    await refreshFareBreakdown();
+  }catch(e){ msg.textContent = e.message; msg.className='apply-msg err'; }
+}
+async function applyPointsRedeem(){
+  const pts = Number(document.getElementById('redeemPointsInput').value || 0);
+  const msg = document.getElementById('pointsMsg');
+  if(!pts || pts<=0){ msg.textContent = 'Enter points to redeem.'; msg.className='apply-msg err'; return; }
+  document.getElementById('redeemPointsInput').dataset.applied = pts;
+  msg.textContent = pts + ' points applied.'; msg.className='apply-msg ok';
+  await refreshFareBreakdown();
+}
+function randomSeat(){ const row = Math.floor(Math.random()*30)+1; const letters='ABCDEF'; return row + letters[Math.floor(Math.random()*6)]; }
+function buildBookingDetails(item){
+  const td = state.pendingTravelerDetails || {};
+  const base = {
+    travelerName: td.name || (state.user&&state.user.name) || 'Guest', from: item.from||'', to: item.to||item.name,
+    className: item.cabinClass || item.trainClass || item.roomType || item.className || 'Economy',
+    travelerAge: td.age||'', travelerGender: td.gender||'', travelerMobile: td.mobile||(state.user&&state.user.phone)||'',
+    travelerEmail: td.email||(state.user&&state.user.email)||'', travelerAddress: td.address||'', nationality: td.nationality||'',
+    idProofType: td.idProofType||'', idNumber: td.idNumber||'', emergencyContact: td.emergencyContact||'',
+    travelerCount: td.travelerCount||1, specialRequests: td.specialRequests||'',
+    departDate: item.departDate||item.journeyDate||item.checkIn||'', returnDate: item.returnDate||item.checkOut||'',
+    durationCode: item.durationCode||'', destination: item.destination||''
+  };
+  if(item.type==='flights'){
+    return Object.assign(base, {airlineName:item.airlineName, airlineCode:item.airlineCode, flightNo:item.flightNo, terminalDep:item.terminalDep, terminalArr:item.terminalArr, gate:item.gate, depTime:item.depTime, arrTime:item.arrTime, seat: randomSeat(), baggage:item.baggage, meal:item.meal, durationMins:item.durationMins});
+  }
+  if(item.type==='hotels'){
+    return Object.assign(base, {airlineName:item.name, baggage:'-', meal: (item.amenities||[]).includes('breakfast')?'Breakfast included':'Not included'});
+  }
+  return Object.assign(base, {airlineName: item.operator||item.name, flightNo:'', baggage:'-', meal:'-', depTime:item.depTime||'', arrTime:item.arrTime||''});
+}
+async function payNow(){
+  const item = state.pendingBookingItem;
+  const errBox = document.getElementById('paymentError');
+  errBox.textContent = '';
+  const btn = document.getElementById('payNowBtn');
+  btn.disabled = true; btn.textContent = 'Processing...';
+  try{
+    const finalAmount = state.currentFareBreakdown ? state.currentFareBreakdown.finalAmount : item.price;
+    const order = await api('/api/payments/order', {method:'POST', body: JSON.stringify({amount: finalAmount, itemName: item.name})});
+    state.currentOrder = order;
+    const outcome = document.getElementById('simulateOutcomeInput').value;
+    const mc = await api('/api/payments/mock-complete', {method:'POST', body: JSON.stringify({orderId: order.orderId, outcome})});
+    if(outcome === 'fail'){ showPaymentFailed(); return; }
+    if(outcome === 'pending'){ showPaymentPending(order.orderId); return; }
+    await api('/api/payments/verify', {method:'POST', body: JSON.stringify({orderId: order.orderId, paymentId: mc.paymentId, signature: mc.signature})});
+    await finalizeBooking(mc.paymentId);
+  }catch(e){
+    errBox.textContent = e.message;
+  } finally {
+    btn.disabled = false; btn.textContent = '🔒 Pay Now';
+  }
+}
+async function finalizeBooking(paymentId){
+  const item = state.pendingBookingItem;
+  const redeemPoints = Number(document.getElementById('redeemPointsInput').dataset.applied || 0);
+  const finalAmount = state.currentFareBreakdown ? state.currentFareBreakdown.finalAmount : item.price;
+  const booking = await api('/api/bookings', {method:'POST', body: JSON.stringify({
+    itemName: item.name, type: item.type, amount: finalAmount, from: item.from, to: item.to, orderId: state.currentOrder.orderId, paymentId,
+    details: buildBookingDetails(item), fareBreakdown: state.currentFareBreakdown, redeemPoints
+  })});
+  showBookingConfirmation(booking.booking);
+}
+function showPaymentFailed(){
+  document.getElementById('checkoutBody').classList.add('hidden');
+  const box = document.getElementById('paymentResultBody');
+  box.classList.remove('hidden');
+  box.innerHTML = '<div class="confirm-hero"><div class="fail-circle">✕</div><h3 style="text-align:center;">Payment failed</h3><p style="text-align:center;color:var(--text-soft);">Your bank/UPI app declined this simulated payment. No amount has been deducted.</p></div>'+
+    '<button class="btn btn-orange btn-block" onclick=\'retryPayment()\'>Try again</button>';
+}
+function retryPayment(){
+  document.getElementById('paymentResultBody').classList.add('hidden');
+  document.getElementById('checkoutBody').classList.remove('hidden');
+}
+function showPaymentPending(orderId){
+  document.getElementById('checkoutBody').classList.add('hidden');
+  const box = document.getElementById('paymentResultBody');
+  box.classList.remove('hidden');
+  box.innerHTML = '<div class="confirm-hero"><div class="pending-circle">⏳</div><h3 style="text-align:center;">Payment pending</h3><p style="text-align:center;color:var(--text-soft);">Your bank is confirming this payment. This usually resolves within a few seconds…</p></div>';
+  pollPendingStatus(orderId);
+}
+async function pollPendingStatus(orderId){
+  try{
+    const data = await api('/api/payments/'+orderId+'/pending-status');
+    if(data.outcome === 'success'){
+      await api('/api/payments/verify', {method:'POST', body: JSON.stringify({orderId, paymentId: data.paymentId, signature: data.signature})});
+      await finalizeBooking(data.paymentId);
+    } else if(data.outcome === 'failed'){
+      showPaymentFailed();
+    } else {
+      setTimeout(()=>pollPendingStatus(orderId), 1500);
+    }
+  }catch(e){ showToast(e.message); }
+}
+function showBookingConfirmation(b){
+  document.getElementById('checkoutBody').classList.add('hidden');
+  const box = document.getElementById('paymentResultBody');
+  box.classList.remove('hidden');
+  box.innerHTML = '<div class="confirm-hero"><div class="tick-circle"><svg width="32" height="32" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6" stroke="#46A171" stroke-width="3" fill="none" stroke-dasharray="48" style="animation:drawCheck .6s ease forwards;"/></svg></div><h3 style="text-align:center;">Booking confirmed!</h3></div>'+
+    '<div class="kv-row"><span class="k">Item</span><span>'+escapeHtml(b.itemName)+'</span></div>'+
+    '<div class="kv-row"><span class="k">PNR</span><span>'+escapeHtml(b.pnr)+'</span></div>'+
+    '<div class="kv-row"><span class="k">Amount paid</span><span>'+formatInr(b.amount)+'</span></div>'+
+    '<div class="kv-row"><span class="k">Payment ID</span><span>'+escapeHtml(b.paymentId)+'</span></div>'+
+    '<div class="kv-row"><span class="k">Ledger hash</span><span style="font-size:11px;">'+escapeHtml((b.paymentBlock&&b.paymentBlock.hash)||'')+'</span></div>'+
+    (b.pointsEarned?('<div class="kv-row"><span class="k">Reward points earned</span><span>+'+b.pointsEarned+'</span></div>'):'')+
+    '<div class="stage-track" id="confirmStages"></div>'+
+    '<button class="btn btn-primary btn-block" onclick=\'downloadTicket('+JSON.stringify(b._id)+')\'>🧾 Download PDF ticket</button>'+
+    '<button class="btn btn-ghost btn-block" style="margin-top:8px;" onclick=\'closePaymentModal();showProfileView();\'>View in booking history</button>';
+  renderBookingStages(b.stage||0, 'confirmStages');
+  pollBookingStage(b._id);
+}
+function renderBookingStages(stage, containerId){
+  const stages = ['Booking confirmed','Payment settled','Ticket generated','Trip ready'];
+  const el = document.getElementById(containerId);
+  if(!el) return;
+  el.innerHTML = stages.map((s,i)=>'<div class="stage-item'+(i<=stage?' done':'')+'"><span class="stage-dot"></span>'+s+'</div>').join('');
+}
+async function pollBookingStage(bookingId){
+  try{
+    const data = await api('/api/bookings/'+bookingId+'/status');
+    renderBookingStages(data.stage, 'confirmStages');
+    if(data.stage < 3) setTimeout(()=>pollBookingStage(bookingId), 3000);
+  }catch(e){}
+}
+function downloadTicket(bookingId){
+  const url = apiBase() + '/api/bookings/' + bookingId + '/ticket.pdf' + (state.token ? ('?token=' + encodeURIComponent(state.token)) : '');
+  window.open(url, '_blank');
+}
+
+// ---------------- Profile dashboard ----------------
+const PROFILE_TABS = [
+  {id:'profile', label:'👤 Profile'},
+  {id:'bookings', label:'🧾 Booking History'},
+  {id:'travelers', label:'🧝 Saved Travellers'},
+  {id:'wishlist', label:'❤️ Wishlist'},
+  {id:'wallet', label:'💳 Wallet & Points'},
+  {id:'coupons', label:'🏷 Coupons'},
+  {id:'notifications', label:'🔔 Notifications'},
+  {id:'security', label:'🔒 Security'},
+  {id:'settings', label:'⚙ Settings'}
+];
+function renderProfileTabs(){
+  document.getElementById('profileTabs').innerHTML = PROFILE_TABS.map(t=>'<button class="profile-tab-btn'+(t.id===state.profileTab?' active':'')+'" onclick=\'setProfileTab('+JSON.stringify(t.id)+')\'>'+t.label+'</button>').join('');
+}
+function setProfileTab(id){ state.profileTab = id; renderProfileTabs(); loadProfileTab(id); }
+async function loadProfileTab(id){
+  const el = document.getElementById('profileTabContent');
+  el.innerHTML = '<div class="skeleton" style="height:160px;"></div>';
+  if(id==='profile') return renderProfileTab(el);
+  if(id==='bookings') return renderBookingsTab(el);
+  if(id==='travelers') return renderTravelersTab(el);
+  if(id==='wishlist') { await loadWishlist(); el.innerHTML = '<div id="profileWishlistGrid" class="results-grid"></div>'; renderWishlistView('profileWishlistGrid'); return; }
+  if(id==='wallet') return renderWalletTab(el);
+  if(id==='coupons') return renderCouponsTab(el);
+  if(id==='notifications') return renderNotificationsTab(el);
+  if(id==='security') return renderSecurityTab(el);
+  if(id==='settings') return renderSettingsTab(el);
+}
+
+function renderProfileTab(el){
+  const u = state.user;
+  const initial = (u.name||'?').charAt(0).toUpperCase();
+  el.innerHTML = '<div class="avatar-lg">'+(u.avatar?('<img src="'+u.avatar+'">'):initial)+'</div>'+
+    '<div class="form-field"><label>Upload profile photo</label><input type="file" accept="image/*" onchange="handleAvatarUpload(event)"></div>'+
+    '<div class="form-field"><label>Full name</label><input id="profileNameInput" value="'+escapeHtml(u.name||'')+'"></div>'+
+    '<div class="form-field"><label>Email</label><input id="profileEmailInput" value="'+escapeHtml(u.email||'')+'" disabled></div>'+
+    '<div class="form-field"><label>Phone</label><input id="profilePhoneInput" value="'+escapeHtml(u.phone||'')+'"></div>'+
+    '<div class="error-text" id="profileError"></div>'+
+    '<button class="btn btn-primary" onclick="saveProfile()">Save changes</button> <button class="btn btn-ghost" onclick="logout()">Log out</button>';
+}
+function handleAvatarUpload(evt){
+  const file = evt.target.files[0];
+  if(!file) return;
+  if(file.size > 900000){ showToast('Please choose an image under 900KB.'); return; }
+  const reader = new FileReader();
+  reader.onload = async () => {
+    try{
+      const data = await api('/api/profile', {method:'PUT', body: JSON.stringify({avatar: reader.result})});
+      state.user = data.user;
+      renderHeader();
+      renderProfileTab(document.getElementById('profileTabContent'));
+      showToast('Profile photo updated');
+    }catch(e){ showToast(e.message); }
+  };
+  reader.readAsDataURL(file);
+}
+async function saveProfile(){
+  const name = document.getElementById('profileNameInput').value.trim();
+  const phone = document.getElementById('profilePhoneInput').value.trim();
+  const errBox = document.getElementById('profileError');
+  try{
+    const data = await api('/api/profile', {method:'PUT', body: JSON.stringify({name, phone})});
+    state.user = data.user;
+    renderHeader();
+    showToast('Profile updated');
+  }catch(e){ errBox.textContent = e.message; }
+}
+
+async function renderBookingsTab(el){
+  try{
+    const data = await api('/api/bookings');
+    const bookings = data.bookings || [];
+    if(!bookings.length){ el.innerHTML = '<div class="empty-note">No bookings yet. Start by searching for a flight, hotel or package!</div>'; return; }
+    el.innerHTML = bookings.map(b => (
+      '<div class="booking-item"><div class="top-row"><div><strong>'+escapeHtml(b.itemName)+'</strong><div style="font-size:12px;color:var(--text-soft);">'+escapeHtml(b.type)+' · PNR '+escapeHtml(b.pnr)+' · '+formatInr(b.amount)+'</div></div><span class="badge">'+escapeHtml(b.status||'confirmed')+'</span></div>'+
+      '<div class="stage-track" id="stage-'+b._id+'"></div>'+
+      '<div class="card-actions"><button class="btn btn-ghost btn-sm" onclick=\'downloadTicket('+JSON.stringify(b._id)+')\'>🧾 PDF ticket</button>'+
+      '<button class="btn btn-ghost btn-sm" onclick=\'openReviewModal('+JSON.stringify(b.itemName)+')\'>⭐ Review</button>'+
+      '<button class="btn btn-ghost btn-sm" onclick=\'refreshFareOnBooking('+JSON.stringify(b._id)+')\'>🔄 Refresh status</button></div></div>'
+    )).join('');
+    bookings.forEach(b => renderBookingStages(b.stage||0, 'stage-'+b._id));
+  }catch(e){ el.innerHTML = '<div class="empty-note">'+escapeHtml(e.message)+'</div>'; }
+}
+async function refreshFareOnBooking(id){
+  try{ const data = await api('/api/bookings/'+id+'/status'); renderBookingStages(data.stage, 'stage-'+id); showToast('Status: stage '+(data.stage+1)+' of 4'); }catch(e){ showToast(e.message); }
+}
+
+async function renderTravelersTab(el){
+  try{
+    const data = await api('/api/travelers');
+    state.travelers = data.travelers || [];
+  }catch(e){ state.travelers = []; }
+  el.innerHTML = '<div id="travelersList"></div>'+
+    '<h4 style="margin:14px 0 8px;" id="travelerFormTitle">Add a traveller</h4>'+
+    '<div class="form-row2"><div class="form-field"><label>Full name</label><input id="travelerNameInput"></div><div class="form-field"><label>Age</label><input id="travelerAgeInput" type="number"></div></div>'+
+    '<div class="form-row2"><div class="form-field"><label>Gender</label><select id="travelerGenderInput"><option>Male</option><option>Female</option><option>Other</option></select></div><div class="form-field"><label>ID type</label><select id="travelerDocTypeInput"><option>Passport</option><option>Aadhaar</option><option>PAN</option><option>Driving Licence</option></select></div></div>'+
+    '<div class="form-field"><label>ID number</label><input id="travelerDocNumberInput"></div>'+
+    '<button class="btn btn-primary" id="travelerSubmitBtn" onclick="submitTraveler()">Add traveller</button>';
+  renderTravelersList();
+}
+function renderTravelersList(){
+  const box = document.getElementById('travelersList');
+  if(!box) return;
+  if(!state.travelers.length){ box.innerHTML = '<div class="empty-note">No saved travellers yet.</div>'; return; }
+  box.innerHTML = state.travelers.map(t => (
+    '<div class="traveler-item"><div><strong>'+escapeHtml(t.name)+'</strong><div style="font-size:12px;color:var(--text-soft);">'+escapeHtml(t.gender||'')+' · Age '+escapeHtml(String(t.age||''))+' · '+escapeHtml(t.docType||'')+' '+escapeHtml(t.docNumber||'')+'</div></div>'+
+    '<div><button class="btn btn-ghost btn-sm" onclick=\'editTraveler('+JSON.stringify(t._id)+')\'>Edit</button> <button class="btn btn-ghost btn-sm" onclick=\'deleteTraveler('+JSON.stringify(t._id)+')\'>Delete</button></div></div>'
+  )).join('');
+}
+function editTraveler(id){
+  const t = state.travelers.find(x=>x._id===id);
+  if(!t) return;
+  state.editingTravelerId = id;
+  document.getElementById('travelerNameInput').value = t.name||'';
+  document.getElementById('travelerAgeInput').value = t.age||'';
+  document.getElementById('travelerGenderInput').value = t.gender||'Male';
+  document.getElementById('travelerDocTypeInput').value = t.docType||'Passport';
+  document.getElementById('travelerDocNumberInput').value = t.docNumber||'';
+  document.getElementById('travelerFormTitle').textContent = 'Edit traveller';
+  document.getElementById('travelerSubmitBtn').textContent = 'Update traveller';
+}
+async function submitTraveler(){
+  const payload = {
+    name: document.getElementById('travelerNameInput').value.trim(),
+    age: document.getElementById('travelerAgeInput').value,
+    gender: document.getElementById('travelerGenderInput').value,
+    docType: document.getElementById('travelerDocTypeInput').value,
+    docNumber: document.getElementById('travelerDocNumberInput').value.trim()
+  };
+  if(!payload.name){ showToast('Traveller name is required.'); return; }
+  try{
+    if(state.editingTravelerId){
+      await api('/api/travelers/'+state.editingTravelerId, {method:'PUT', body: JSON.stringify(payload)});
+      state.editingTravelerId = null;
+      document.getElementById('travelerFormTitle').textContent = 'Add a traveller';
+      document.getElementById('travelerSubmitBtn').textContent = 'Add traveller';
+    } else {
+      await api('/api/travelers', {method:'POST', body: JSON.stringify(payload)});
+    }
+    ['travelerNameInput','travelerAgeInput','travelerDocNumberInput'].forEach(id=>document.getElementById(id).value='');
+    const data = await api('/api/travelers');
+    state.travelers = data.travelers;
+    renderTravelersList();
+    showToast('Traveller saved');
+  }catch(e){ showToast(e.message); }
+}
+async function deleteTraveler(id){
+  try{
+    await api('/api/travelers/'+id, {method:'DELETE'});
+    state.travelers = state.travelers.filter(t=>t._id!==id);
+    renderTravelersList();
+    showToast('Traveller removed');
+  }catch(e){ showToast(e.message); }
+}
+
+async function renderWalletTab(el){
+  try{
+    const data = await api('/api/wallet');
+    el.innerHTML = '<div class="stat-grid"><div class="stat-box"><div class="val">'+formatInr(data.balance)+'</div><div>Wallet balance</div></div><div class="stat-box"><div class="val">'+data.points+'</div><div>Reward points (≈ '+formatInr(data.points*0.25)+')</div></div></div>'+
+      '<div class="coupon-row"><input id="walletTopupInput" type="number" placeholder="Amount to add"><button class="btn btn-primary btn-sm" onclick="topupWallet()">Add money</button></div>'+
+      '<h4 style="margin:14px 0 8px;">Recent wallet activity</h4>'+
+      (data.history&&data.history.length ? data.history.map(h=>'<div class="wallet-row"><span>'+escapeHtml(h.note||h.type)+'</span><span>'+formatInr(h.amount)+'</span></div>').join('') : '<div class="empty-note">No wallet activity yet.</div>');
+  }catch(e){ el.innerHTML = '<div class="empty-note">'+escapeHtml(e.message)+'</div>'; }
+}
+async function topupWallet(){
+  const amt = Number(document.getElementById('walletTopupInput').value || 0);
+  if(!amt || amt<=0){ showToast('Enter a valid amount.'); return; }
+  try{
+    await api('/api/wallet/topup', {method:'POST', body: JSON.stringify({amount: amt})});
+    showToast('Wallet topped up');
+    renderWalletTab(document.getElementById('profileTabContent'));
+  }catch(e){ showToast(e.message); }
+}
+async function renderCouponsTab(el){
+  try{
+    const data = await api('/api/coupons');
+    el.innerHTML = data.coupons.map(c => '<div class="traveler-item"><div><strong>'+escapeHtml(c.code)+'</strong><div style="font-size:12px;color:var(--text-soft);">'+escapeHtml(c.description)+'</div></div><button class="btn btn-ghost btn-sm" onclick=\'copyCoupon('+JSON.stringify(c.code)+')\'>Copy</button></div>').join('');
+  }catch(e){ el.innerHTML = '<div class="empty-note">'+escapeHtml(e.message)+'</div>'; }
+}
+function copyCoupon(code){ showToast('Coupon '+code+' — apply it at checkout on the payment page.'); }
+async function renderNotificationsTab(el){
+  try{
+    const data = await api('/api/notifications');
+    if(!data.notifications.length){ el.innerHTML = '<div class="empty-note">No notifications yet.</div>'; return; }
+    el.innerHTML = data.notifications.map(n => '<div class="notif-item'+(n.read?'':' unread')+'"><div><strong>'+escapeHtml(n.title)+'</strong><div style="font-size:12px;color:var(--text-soft);">'+escapeHtml(n.body)+'</div></div>'+(n.read?'':'<button class="btn btn-ghost btn-sm" onclick=\'markNotifRead('+JSON.stringify(n._id)+')\'>Mark read</button>')+'</div>').join('');
+  }catch(e){ el.innerHTML = '<div class="empty-note">'+escapeHtml(e.message)+'</div>'; }
+}
+async function markNotifRead(id){
+  try{ await api('/api/notifications/'+id+'/read', {method:'POST'}); renderNotificationsTab(document.getElementById('profileTabContent')); }catch(e){ showToast(e.message); }
+}
+function renderSecurityTab(el){
+  el.innerHTML = '<h4>Change password</h4>'+
+    '<div class="form-field"><label>Current password</label><input type="password" id="curPasswordInput"></div>'+
+    '<div class="form-field"><label>New password</label><input type="password" id="newPasswordInput"></div>'+
+    '<div class="error-text" id="securityError"></div>'+
+    '<button class="btn btn-primary" onclick="changePassword()">Update password</button>';
+}
+async function changePassword(){
+  const currentPassword = document.getElementById('curPasswordInput').value;
+  const newPassword = document.getElementById('newPasswordInput').value;
+  const errBox = document.getElementById('securityError');
+  try{
+    await api('/api/security/change-password', {method:'POST', body: JSON.stringify({currentPassword, newPassword})});
+    showToast('Password updated');
+    document.getElementById('curPasswordInput').value=''; document.getElementById('newPasswordInput').value='';
+  }catch(e){ errBox.textContent = e.message; }
+}
+function renderSettingsTab(el){
+  const isDark = document.documentElement.getAttribute('data-theme')==='dark';
+  const emailOptIn = localStorage.getItem('gotrip_email_opt') !== 'no';
+  el.innerHTML = '<div class="form-field"><label>Theme</label><button class="btn btn-ghost" onclick="toggleDarkMode();renderSettingsTab(document.getElementById(\'profileTabContent\'))">'+(isDark?'☀️ Switch to light mode':'🌙 Switch to dark mode')+'</button></div>'+
+    '<div class="form-field"><label><input type="checkbox" style="width:auto;min-height:auto;" '+(emailOptIn?'checked':'')+' onchange="toggleEmailOptIn(this.checked)"> Receive booking email updates (demo)</label></div>';
+}
+function toggleEmailOptIn(v){ localStorage.setItem('gotrip_email_opt', v?'yes':'no'); showToast('Preference saved'); }
+
+// ---------------- Homepage dynamic sections ----------------
+function scrollCarousel(dir){ document.getElementById('destCarousel').scrollBy({left: dir*220, behavior:'smooth'}); }
+setInterval(()=>{ const c = document.getElementById('destCarousel'); if(!c) return; c.scrollBy({left:180, behavior:'smooth'}); if(c.scrollLeft + c.clientWidth >= c.scrollWidth - 4) c.scrollTo({left:0, behavior:'smooth'}); }, 5000);
+
+async function loadFlightDeals(){
+  try{
+    const data = await api('/api/search?type=flights&from=&to=&sort=price_asc');
+    const items = (data.results||[]).slice(0,4);
+    document.getElementById('flightDealsGrid').innerHTML = items.map(r => (
+      '<div class="deal-card fade-up"><div class="deal-top"><div class="airline-logo">'+escapeHtml(r.airlineCode||'')+'</div><span class="refund-badge '+(r.refundable?'yes':'no')+'">'+(r.refundable?'Refundable':'Non-refundable')+'</span></div>'+
+      '<div class="deal-route">'+escapeHtml(r.from)+' → '+escapeHtml(r.to)+'</div><div class="deal-price">'+formatInr(r.price)+'</div>'+
+      '<button class="btn btn-ghost btn-sm" style="margin-top:8px;" onclick=\'quickSearch("flights",'+JSON.stringify(r.to)+')\'>View flights</button></div>'
+    )).join('') || '<div class="empty-note">No flight deals available right now.</div>';
+  }catch(e){ document.getElementById('flightDealsGrid').innerHTML = '<div class="empty-note">Could not load flight deals.</div>'; }
+}
+async function loadHotelOffers(){
+  try{
+    const data = await api('/api/search?type=hotels&from=&to=&sort=price_asc');
+    const items = (data.results||[]).sort((a,b)=>(b.discountPct||0)-(a.discountPct||0)).slice(0,4);
+    document.getElementById('hotelOffersGrid').innerHTML = items.map(r => (
+      '<div class="deal-card fade-up"><img src="/images/'+(r.images&&r.images[0]?r.images[0]:'hero.jpg')+'" style="height:100px;object-fit:cover;border-radius:8px;margin-bottom:8px;" onerror="this.src=\'/images/hero.jpg\'">'+
+      '<div class="deal-top"><strong style="font-size:13.5px;">'+escapeHtml(r.name)+'</strong>'+(r.discountPct?'<span class="discount-badge">'+r.discountPct+'% OFF</span>':'')+'</div>'+
+      '<div class="deal-route">'+starString(r.rating)+'</div><div class="deal-price">'+formatInr(r.price)+'</div>'+
+      '<button class="btn btn-ghost btn-sm" style="margin-top:8px;" onclick=\'quickSearch("hotels",'+JSON.stringify(r.to)+')\'>View hotel</button></div>'
+    )).join('') || '<div class="empty-note">No hotel offers available right now.</div>';
+  }catch(e){ document.getElementById('hotelOffersGrid').innerHTML = '<div class="empty-note">Could not load hotel offers.</div>'; }
+}
+async function loadPackages(){
+  try{
+    const data = await api('/api/search?type=packages&from=&to=');
+    const items = (data.results||[]).slice(0,3);
+    document.getElementById('packagesGrid').innerHTML = items.map(r => (
+      '<div class="package-card fade-up"><img src="/images/'+(r.images&&r.images[0]?r.images[0]:'hero.jpg')+'" onerror="this.src=\'/images/hero.jpg\'">'+
+      '<div class="package-body"><strong>'+escapeHtml(r.name)+'</strong><div style="margin:6px 0;">'+(r.highlights||[]).map(h=>'<span class="highlight-chip">'+escapeHtml(h)+'</span>').join('')+'</div>'+
+      '<div class="deal-price">'+formatInr(r.price)+'</div><button class="btn btn-orange btn-sm" style="margin-top:8px;" onclick=\'quickSearch("packages",'+JSON.stringify(r.to)+')\'>View package</button></div></div>'
+    )).join('') || '<div class="empty-note">No packages available right now.</div>';
+  }catch(e){ document.getElementById('packagesGrid').innerHTML = '<div class="empty-note">Could not load packages.</div>'; }
+}
+async function loadGroundTransport(){
+  try{
+    const [trainsData, busesData] = await Promise.all([api('/api/search?type=trains&from=&to='), api('/api/search?type=buses&from=&to=')]);
+    const items = [...(trainsData.results||[]).slice(0,2), ...(busesData.results||[]).slice(0,2)];
+    document.getElementById('groundGrid').innerHTML = items.map(r => (
+      '<div class="deal-card fade-up"><div class="deal-top"><strong style="font-size:13.5px;">'+escapeHtml(r.name)+'</strong></div>'+
+      '<div class="deal-route">'+escapeHtml(r.operator||'')+' · '+escapeHtml(r.className||r.busType||'')+'</div><div class="deal-price">'+formatInr(r.price)+'</div>'+
+      '<button class="btn btn-ghost btn-sm" style="margin-top:8px;" onclick=\'quickSearch('+JSON.stringify(r.className?"trains":"buses")+','+JSON.stringify(r.to)+')\'>View</button></div>'
+    )).join('') || '<div class="empty-note">No bus/train offers available right now.</div>';
+  }catch(e){ document.getElementById('groundGrid').innerHTML = '<div class="empty-note">Could not load bus/train offers.</div>'; }
+}
+async function subscribeNewsletter(){
+  const email = document.getElementById('newsletterEmail').value.trim();
+  if(!email || !email.includes('@')){ showToast('Enter a valid email to subscribe.'); return; }
+  try{
+    await api('/api/newsletter', {method:'POST', body: JSON.stringify({email})});
+    document.getElementById('newsletterEmail').value = '';
+    showToast('Subscribed! Demo deals will appear here (no real emails are sent).');
+  }catch(e){ showToast(e.message); }
+}
+async function loadAirlineChips(){
+  try{
+    const data = await api('/api/airlines');
+    document.getElementById('airlineChips').innerHTML = data.airlines.map(a=>'<button class="chip-check" data-airline="'+a.code+'" onclick="toggleChip(this)">'+escapeHtml(a.name)+'</button>').join('');
+  }catch(e){}
+}
+
+// ---------------- AI Assistant ----------------
+function toggleAssistant(){ document.getElementById('assistantPanel').classList.toggle('hidden'); }
+function askAssistantChip(text){ document.getElementById('assistantInput').value = text; sendAssistantMessage(); }
+function appendAssistantMsg(text, who){
+  const box = document.getElementById('assistantMsgs');
+  const div = document.createElement('div');
+  div.className = 'assistant-msg ' + who;
+  div.textContent = text;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+async function sendAssistantMessage(){
+  const input = document.getElementById('assistantInput');
+  const msg = input.value.trim();
+  if(!msg) return;
+  appendAssistantMsg(msg, 'user');
+  input.value = '';
+  try{
+    const data = await api('/api/assistant', {method:'POST', body: JSON.stringify({message: msg})});
+    appendAssistantMsg(data.reply, 'bot');
+  }catch(e){ appendAssistantMsg('Sorry, I could not process that right now: ' + e.message, 'bot'); }
+}
+
+// ---------------- Init ----------------
+async function init(){
+  initDarkMode();
+  renderTabs();
+  applyTabFields(state.activeTab);
+  document.getElementById('maxPriceLabel').textContent = '';
+  await restoreSession();
+  loadAirlineChips();
+  loadFlightDeals();
+  loadHotelOffers();
+  loadPackages();
+  loadGroundTransport();
+}
+init();
+</script>
+</body>
+</html>

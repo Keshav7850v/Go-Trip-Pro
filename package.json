@@ -1,0 +1,15 @@
+{
+  "name": "gotrip-fullstack",
+  "version": "4.0.0",
+  "private": true,
+  "description": "GoTrip - full-stack travel booking demo (flights, hotels, holiday packages, trains, buses) with JWT auth, Razorpay-style payments, a local blockchain payment ledger, and PDF e-tickets.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test-e2e.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED"
+}
